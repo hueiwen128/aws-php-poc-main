@@ -7,7 +7,7 @@ $orders = $conn->query('
     SELECT o.id, e.event_name, o.quantity, o.total_price, u.name AS user_name, u.email AS user_email,
            COUNT(t.id) AS checked_in
     FROM orders o
-    JOIN events e ON e.id = o.event_id
+    JOIN events e ON e.id = o.booking_id
     JOIN users u ON u.id = o.user_id
     LEFT JOIN tickets t ON t.order_id = o.id AND t.checked_in_at IS NOT NULL
     GROUP BY o.id, e.event_name, o.quantity, o.total_price, u.name, u.email

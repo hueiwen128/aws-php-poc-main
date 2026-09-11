@@ -9,7 +9,7 @@ $uid = current_user_id();
 $stmt = $conn->prepare('
     SELECT o.id, o.quantity, o.total_price, o.created_at, e.event_name, e.event_date, e.venue
     FROM orders o
-    JOIN events e ON e.id = o.event_id
+    JOIN events e ON e.id = o.booking_id
     WHERE o.id = ? AND o.user_id = ?
 ');
 $stmt->bind_param('ii', $id, $uid);

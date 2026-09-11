@@ -21,7 +21,7 @@ if ($uid = current_user_id()) {
     $stmt = $conn->prepare('
         SELECT o.id, e.event_name, e.has_seating, o.quantity, o.total_price
         FROM orders o
-        JOIN events e ON e.id = o.event_id
+        JOIN events e ON e.id = o.booking_id
         WHERE o.user_id = ?
         ORDER BY o.created_at DESC
     ');
@@ -79,9 +79,9 @@ require 'partials/header.php';
 <button class="btn" disabled>Sold Out</button>
 <?php elseif (current_user_id()): ?>
 <?php if ($e['has_seating']): ?>
-<a class="btn" href="seat_select.php?event_id=<?= (int)$e['id'] ?>">Select Seats</a>
+<a class="btn" href="seat_select.php?bookingId=<?= (int)$e['id'] ?>">Select Seats</a>
 <?php else: ?>
-<a class="btn" href="create.php?event_id=<?= (int)$e['id'] ?>">Buy Tickets</a>
+<a class="btn" href="create.php?bookingId=<?= (int)$e['id'] ?>">Buy Tickets</a>
 <?php endif; ?>
 <?php else: ?>
 <a class="btn" href="login.php">Login to Buy</a>

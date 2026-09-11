@@ -3,10 +3,10 @@ require 'config.php';
 require 'auth.php';
 require_login();
 
-$event_id = (int)($_GET['event_id'] ?? 0);
+$bookingId = (int)($_GET['bookingId'] ?? 0);
 
 $stmt = $conn->prepare('SELECT * FROM events WHERE id = ?');
-$stmt->bind_param('i', $event_id);
+$stmt->bind_param('i', $bookingId);
 $stmt->execute();
 $event = $stmt->get_result()->fetch_assoc();
 $stmt->close();
@@ -16,12 +16,12 @@ if (!$event) {
 }
 
 if (!$event['has_seating']) {
-    header('Location: create.php?event_id=' . $event_id);
+    header('Location: create.php?bookingId=' . $bookingId);
     exit;
 }
 
-$stmt = $conn->prepare('SELECT id, row_label, seat_number, is_booked FROM seats WHERE event_id = ? ORDER BY row_label, seat_number');
-$stmt->bind_param('i', $event_id);
+$stmt = $conn->prepare('SELECT id, row_label, seat_number, is_booked FROM seats WHERE booking_id = ? ORDER BY row_label, seat_number');
+$stmt->bind_param('i', $bookingId);
 $stmt->execute();
 $seats = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 $stmt->close();
@@ -45,7 +45,7 @@ require 'partials/header.php';
 </div>
 
 <form method="post" action="payment.php" id="seat-form">
-<input type="hidden" name="event_id" value="<?= (int)$event['id'] ?>">
+<input type="hidden" name="bookingId" value="<?= (int)$event['id'] ?>">
 <div class="seat-map">
 <?php foreach ($rows as $rowLabel => $rowSeats): ?>
 <div class="seat-row">

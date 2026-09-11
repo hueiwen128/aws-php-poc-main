@@ -9,7 +9,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $conn->begin_transaction();
 
-    $stmt = $conn->prepare('SELECT event_id, quantity FROM orders WHERE id = ? AND user_id = ?');
+    $stmt = $conn->prepare('SELECT booking_id, quantity FROM orders WHERE id = ? AND user_id = ?');
     $stmt->bind_param('ii', $id, $uid);
     $stmt->execute();
     $order = $stmt->get_result()->fetch_assoc();
@@ -32,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->close();
 
         $stmt = $conn->prepare('UPDATE events SET tickets_sold = tickets_sold - ? WHERE id = ?');
-        $stmt->bind_param('ii', $order['quantity'], $order['event_id']);
+        $stmt->bind_param('ii', $order['quantity'], $order['booking_id']);
         $stmt->execute();
         $stmt->close();
     }

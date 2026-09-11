@@ -29,7 +29,7 @@ require 'partials/header.php';
 <td><?= (int)$e['remaining'] ?> / <?= (int)$e['total_tickets'] ?></td>
 <td>
 <?php if (current_user_id()): ?>
-<a class="btn btn-small" href="create.php?event_id=<?= (int)$e['id'] ?>">Buy Tickets</a>
+<a class="btn btn-small" href="create.php?bookingId=<?= (int)$e['id'] ?>">Buy Tickets</a>
 <?php else: ?>
 <a class="btn btn-small btn-secondary" href="login.php">Login to Buy</a>
 <?php endif; ?>

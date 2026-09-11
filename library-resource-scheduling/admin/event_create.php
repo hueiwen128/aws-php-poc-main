@@ -33,15 +33,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt = $conn->prepare('INSERT INTO events (event_name, event_date, venue, ticket_price, total_tickets, image_url, has_seating, seat_rows, seats_per_row) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
         $stmt->bind_param('sssdisiii', $event_name, $event_date, $venue, $ticket_price, $total_tickets, $image_url, $has_seating, $seat_rows, $seats_per_row);
         $stmt->execute();
-        $eventId = $stmt->insert_id;
+        $bookingId = $stmt->insert_id;
         $stmt->close();
 
         if ($has_seating) {
-            $stmt = $conn->prepare('INSERT INTO seats (event_id, row_label, seat_number) VALUES (?, ?, ?)');
+            $stmt = $conn->prepare('INSERT INTO seats (booking_id, row_label, seat_number) VALUES (?, ?, ?)');
             for ($r = 0; $r < $seat_rows; $r++) {
                 $rowLabel = seat_row_label($r);
                 for ($n = 1; $n <= $seats_per_row; $n++) {
-                    $stmt->bind_param('isi', $eventId, $rowLabel, $n);
+                    $stmt->bind_param('isi', $bookingId, $rowLabel, $n);
                     $stmt->execute();
                 }
             }

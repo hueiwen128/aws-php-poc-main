@@ -32,7 +32,7 @@ require 'partials/header.php';
 <p>&#128205; <?= htmlspecialchars($e['venue']) ?></p>
 <p>RM<?= number_format($e['ticket_price'], 2) ?> per ticket &middot; <?= (int)$e['remaining'] ?> / <?= (int)$e['total_tickets'] ?> tickets remaining</p>
 <?php if (current_user_id()): ?>
-<a class="btn" href="create.php?event_id=<?= (int)$e['id'] ?>">Buy Tickets</a>
+<a class="btn" href="create.php?bookingId=<?= (int)$e['id'] ?>">Buy Tickets</a>
 <?php else: ?>
 <a class="btn" href="login.php">Login to Buy</a>
 <?php endif; ?>

@@ -43,23 +43,23 @@ INSERT INTO events (event_name, event_date, venue, ticket_price, total_tickets, 
 CREATE TABLE orders (
   id INT AUTO_INCREMENT PRIMARY KEY,
   user_id INT NOT NULL,
-  event_id INT NOT NULL,
+  booking_id INT NOT NULL,
   quantity INT NOT NULL,
   total_price DECIMAL(10,2) NOT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (user_id) REFERENCES users(id),
-  FOREIGN KEY (event_id) REFERENCES events(id)
+  FOREIGN KEY (booking_id) REFERENCES events(id)
 );
 
 -- One row per selectable seat, only populated for events with has_seating = 1.
 CREATE TABLE seats (
   id INT AUTO_INCREMENT PRIMARY KEY,
-  event_id INT NOT NULL,
+  booking_id INT NOT NULL,
   row_label VARCHAR(5) NOT NULL,
   seat_number INT NOT NULL,
   is_booked TINYINT(1) NOT NULL DEFAULT 0,
-  FOREIGN KEY (event_id) REFERENCES events(id),
-  UNIQUE KEY unique_event_seat (event_id, row_label, seat_number)
+  FOREIGN KEY (booking_id) REFERENCES events(id),
+  UNIQUE KEY unique_booking_seat (booking_id, row_label, seat_number)
 );
 
 -- Seed events with assigned seating: row letters A, B, C... x seats per row.
@@ -67,7 +67,7 @@ UPDATE events SET has_seating = 1, seat_rows = 5, seats_per_row = 20 WHERE event
 UPDATE events SET has_seating = 1, seat_rows = 6, seats_per_row = 15 WHERE event_name = 'Jazz Night Live';
 UPDATE events SET has_seating = 1, seat_rows = 8, seats_per_row = 12 WHERE event_name = 'The Tempest - Drama Night';
 
-INSERT INTO seats (event_id, row_label, seat_number)
+INSERT INTO seats (booking_id, row_label, seat_number)
 WITH RECURSIVE seq AS (
   SELECT 0 AS n
   UNION ALL
@@ -76,7 +76,7 @@ WITH RECURSIVE seq AS (
 SELECT (SELECT id FROM events WHERE event_name = 'Charity Gala Dinner'), CHAR(65 + FLOOR(n / 20)), MOD(n, 20) + 1
 FROM seq;
 
-INSERT INTO seats (event_id, row_label, seat_number)
+INSERT INTO seats (booking_id, row_label, seat_number)
 WITH RECURSIVE seq AS (
   SELECT 0 AS n
   UNION ALL
@@ -85,7 +85,7 @@ WITH RECURSIVE seq AS (
 SELECT (SELECT id FROM events WHERE event_name = 'Jazz Night Live'), CHAR(65 + FLOOR(n / 15)), MOD(n, 15) + 1
 FROM seq;
 
-INSERT INTO seats (event_id, row_label, seat_number)
+INSERT INTO seats (booking_id, row_label, seat_number)
 WITH RECURSIVE seq AS (
   SELECT 0 AS n
   UNION ALL
@@ -112,12 +112,12 @@ CREATE TABLE tickets (
 CREATE TABLE testimonials (
   id INT AUTO_INCREMENT PRIMARY KEY,
   user_id INT NOT NULL,
-  event_id INT NOT NULL,
+  booking_id INT NOT NULL,
   comment TEXT NOT NULL,
   rating TINYINT NOT NULL DEFAULT 5,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (user_id) REFERENCES users(id),
-  FOREIGN KEY (event_id) REFERENCES events(id)
+  FOREIGN KEY (booking_id) REFERENCES events(id)
 );
 
 CREATE TABLE contact_messages (

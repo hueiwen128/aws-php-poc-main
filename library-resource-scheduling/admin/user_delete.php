@@ -13,7 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $conn->begin_transaction();
 
         // Restore ticket inventory for every order this user made before deleting them.
-        $stmt = $conn->prepare('SELECT event_id, quantity FROM orders WHERE user_id = ?');
+        $stmt = $conn->prepare('SELECT booking_id, quantity FROM orders WHERE user_id = ?');
         $stmt->bind_param('i', $id);
         $stmt->execute();
         $orders = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
@@ -21,7 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         foreach ($orders as $order) {
             $stmt = $conn->prepare('UPDATE events SET tickets_sold = tickets_sold - ? WHERE id = ?');
-            $stmt->bind_param('ii', $order['quantity'], $order['event_id']);
+            $stmt->bind_param('ii', $order['quantity'], $order['booking_id']);
             $stmt->execute();
             $stmt->close();
         }

@@ -7,18 +7,18 @@ require_login();
 $uid = current_user_id();
 $error = '';
 
-$event_id = (int)($_POST['event_id'] ?? 0);
+$bookingId = (int)($_POST['bookingId'] ?? 0);
 $seatIds = array_values(array_unique(array_map('intval', $_POST['seat_ids'] ?? [])));
 $confirmed = isset($_POST['confirm']);
 $payment_method = $_POST['payment_method'] ?? 'card';
 
-if ($event_id < 1) {
+if ($bookingId < 1) {
     header('Location: create.php');
     exit;
 }
 
 $stmt = $conn->prepare('SELECT * FROM events WHERE id = ?');
-$stmt->bind_param('i', $event_id);
+$stmt->bind_param('i', $bookingId);
 $stmt->execute();
 $event = $stmt->get_result()->fetch_assoc();
 $stmt->close();
@@ -32,12 +32,12 @@ $seatDetails = [];
 
 if ($isSeated) {
     if (empty($seatIds)) {
-        header('Location: seat_select.php?event_id=' . $event_id);
+        header('Location: seat_select.php?bookingId=' . $bookingId);
         exit;
     }
     $placeholders = implode(',', array_fill(0, count($seatIds), '?'));
-    $stmt = $conn->prepare("SELECT id, row_label, seat_number, is_booked FROM seats WHERE event_id = ? AND id IN ($placeholders)");
-    $stmt->bind_param(str_repeat('i', count($seatIds) + 1), $event_id, ...$seatIds);
+    $stmt = $conn->prepare("SELECT id, row_label, seat_number, is_booked FROM seats WHERE booking_id = ? AND id IN ($placeholders)");
+    $stmt->bind_param(str_repeat('i', count($seatIds) + 1), $bookingId, ...$seatIds);
     $stmt->execute();
     $seatDetails = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
     $stmt->close();
@@ -93,7 +93,7 @@ if ($confirmed && !$error) {
         $conn->begin_transaction();
 
         $stmt = $conn->prepare('SELECT ticket_price, total_tickets, tickets_sold FROM events WHERE id = ? FOR UPDATE');
-        $stmt->bind_param('i', $event_id);
+        $stmt->bind_param('i', $bookingId);
         $stmt->execute();
         $lockedEvent = $stmt->get_result()->fetch_assoc();
         $stmt->close();
@@ -101,8 +101,8 @@ if ($confirmed && !$error) {
         $lockedSeatIds = [];
         if ($isSeated) {
             $placeholders = implode(',', array_fill(0, count($seatIds), '?'));
-            $stmt = $conn->prepare("SELECT id FROM seats WHERE event_id = ? AND is_booked = 0 AND id IN ($placeholders) FOR UPDATE");
-            $stmt->bind_param(str_repeat('i', count($seatIds) + 1), $event_id, ...$seatIds);
+            $stmt = $conn->prepare("SELECT id FROM seats WHERE booking_id = ? AND is_booked = 0 AND id IN ($placeholders) FOR UPDATE");
+            $stmt->bind_param(str_repeat('i', count($seatIds) + 1), $bookingId, ...$seatIds);
             $stmt->execute();
             $lockedSeatIds = array_column($stmt->get_result()->fetch_all(MYSQLI_ASSOC), 'id');
             $stmt->close();
@@ -117,14 +117,14 @@ if ($confirmed && !$error) {
         } else {
             $total_price = $lockedEvent['ticket_price'] * $quantity;
 
-            $stmt = $conn->prepare('INSERT INTO orders (user_id, event_id, quantity, total_price) VALUES (?, ?, ?, ?)');
-            $stmt->bind_param('iiid', $uid, $event_id, $quantity, $total_price);
+            $stmt = $conn->prepare('INSERT INTO orders (user_id, booking_id, quantity, total_price) VALUES (?, ?, ?, ?)');
+            $stmt->bind_param('iiid', $uid, $bookingId, $quantity, $total_price);
             $stmt->execute();
             $orderId = $stmt->insert_id;
             $stmt->close();
 
             $stmt = $conn->prepare('UPDATE events SET tickets_sold = tickets_sold + ? WHERE id = ?');
-            $stmt->bind_param('ii', $quantity, $event_id);
+            $stmt->bind_param('ii', $quantity, $bookingId);
             $stmt->execute();
             $stmt->close();
 
@@ -179,7 +179,7 @@ echo htmlspecialchars(implode(', ', $seatLabels));
 </div>
 
 <form method="post" action="payment.php" id="payment-form">
-<input type="hidden" name="event_id" value="<?= (int)$event_id ?>">
+<input type="hidden" name="bookingId" value="<?= (int)$bookingId ?>">
 <?php if ($isSeated): ?>
 <?php foreach ($seatIds as $sid): ?>
 <input type="hidden" name="seat_ids[]" value="<?= (int)$sid ?>">

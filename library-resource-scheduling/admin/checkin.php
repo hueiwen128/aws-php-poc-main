@@ -28,7 +28,7 @@ if ($token !== '') {
         FROM tickets t
         JOIN orders o ON o.id = t.order_id
         JOIN users u ON u.id = o.user_id
-        JOIN events e ON e.id = o.event_id
+        JOIN events e ON e.id = o.booking_id
         LEFT JOIN seats s ON s.id = t.seat_id
         WHERE t.qr_token = ?
     ');

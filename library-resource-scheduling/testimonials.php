@@ -6,16 +6,16 @@ $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     require_login();
-    $event_id = (int)$_POST['event_id'];
+    $bookingId = (int)$_POST['bookingId'];
     $comment  = trim($_POST['comment']);
     $rating   = (int)$_POST['rating'];
     $uid      = current_user_id();
 
-    if ($event_id < 1 || $comment === '' || $rating < 1 || $rating > 5) {
+    if ($bookingId < 1 || $comment === '' || $rating < 1 || $rating > 5) {
         $error = 'Please choose an event, write a comment, and pick a rating between 1 and 5.';
     } else {
-        $stmt = $conn->prepare('INSERT INTO testimonials (user_id, event_id, comment, rating) VALUES (?, ?, ?, ?)');
-        $stmt->bind_param('iisi', $uid, $event_id, $comment, $rating);
+        $stmt = $conn->prepare('INSERT INTO testimonials (user_id, booking_id, comment, rating) VALUES (?, ?, ?, ?)');
+        $stmt->bind_param('iisi', $uid, $bookingId, $comment, $rating);
         if ($stmt->execute()) {
             $stmt->close();
             header('Location: testimonials.php');
@@ -32,7 +32,7 @@ $testimonials = $conn->query('
     SELECT t.id, t.comment, t.rating, t.created_at, t.user_id, u.name AS user_name, e.event_name
     FROM testimonials t
     JOIN users u ON u.id = t.user_id
-    JOIN events e ON e.id = t.event_id
+    JOIN events e ON e.id = t.booking_id
     ORDER BY t.created_at DESC
 ')->fetch_all(MYSQLI_ASSOC);
 
@@ -50,7 +50,7 @@ require 'partials/header.php';
 <?php if ($error): ?><p class="alert alert-error"><?= htmlspecialchars($error) ?></p><?php endif; ?>
 <form method="post">
 <label>Event
-<select name="event_id" required>
+<select name="bookingId" required>
 <option value="">-- Select an event --</option>
 <?php foreach ($events as $e): ?>
 <option value="<?= (int)$e['id'] ?>"><?= htmlspecialchars($e['event_name']) ?></option>

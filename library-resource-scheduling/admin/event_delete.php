@@ -17,7 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Only removes seats that have no tickets referencing them. If any order
     // (and therefore tickets) exist for this event, this silently does
     // nothing and the events DELETE below fails with the usual FK message.
-    $stmt = $conn->prepare('DELETE FROM seats WHERE event_id = ?');
+    $stmt = $conn->prepare('DELETE FROM seats WHERE booking_id = ?');
     $stmt->bind_param('i', $id);
     $stmt->execute();
     $stmt->close();

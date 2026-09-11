@@ -7,7 +7,7 @@ $testimonials = $conn->query('
     SELECT t.id, t.comment, t.rating, t.created_at, u.name AS user_name, e.event_name
     FROM testimonials t
     JOIN users u ON u.id = t.user_id
-    JOIN events e ON e.id = t.event_id
+    JOIN events e ON e.id = t.booking_id
     ORDER BY t.created_at DESC
 ')->fetch_all(MYSQLI_ASSOC);
 
