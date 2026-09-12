@@ -10,6 +10,14 @@ resource "random_password" "db" {
 # across every AWS account) while keeping the assignment- prefix convention.
 data "aws_caller_identity" "current" {}
 
+# The asg module names the ASG deterministically as "${name_prefix}-asg" - we
+# mirror that here as a plain string (not module.asg.asg_name) so monitoring
+# can reference the ASG name without creating a monitoring <-> asg module
+# cycle (asg needs monitoring's log_group_name; monitoring needs the ASG name).
+locals {
+  asg_name = "${var.name_prefix}-asg"
+}
+
 module "vpc" {
   source = "../../modules/vpc"
 
@@ -86,4 +94,16 @@ module "asg" {
   desired_capacity      = var.asg_desired_capacity
   artifact_bucket       = module.s3.bucket_id
   artifact_key          = var.artifact_key
+  log_group_name        = module.monitoring.log_group_name
+}
+
+module "monitoring" {
+  source = "../../modules/monitoring"
+
+  name_prefix             = var.name_prefix
+  aws_region              = var.aws_region
+  asg_name                = local.asg_name
+  alb_arn_suffix          = module.alb.alb_arn_suffix
+  target_group_arn_suffix = module.alb.target_group_arn_suffix
+  alert_email             = var.alert_email
 }
