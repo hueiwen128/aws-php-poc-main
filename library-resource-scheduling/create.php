@@ -18,20 +18,20 @@ if ($selectedBooking) {
     }
 }
 
-$events = $conn->query('SELECT *, (total_tickets - tickets_sold) AS remaining FROM events WHERE has_seating = 0 ORDER BY event_date');
+$resources = $conn->query('SELECT *, (total_tickets - tickets_sold) AS remaining FROM events WHERE has_seating = 0 ORDER BY event_date');
 
-$pageTitle = 'Buy Tickets';
+$pageTitle = 'Reserve Resource';
 require 'partials/header.php';
 ?>
 <div class="form-card">
-<h1>Buy Event Tickets</h1>
+<h1>Reserve a Resource</h1>
 <?php if ($error): ?><p class="alert alert-error"><?= htmlspecialchars($error) ?></p><?php endif; ?>
 <form method="post" action="payment.php">
-<label>Event
+<label>Resource
 <select name="bookingId" required>
-<?php while ($e = $events->fetch_assoc()): ?>
+<?php while ($e = $resources->fetch_assoc()): ?>
 <?php $soldOut = $e['remaining'] <= 0; ?>
-<option value="<?= (int)$e['id'] ?>" <?= $e['id'] == $selectedBooking ? 'selected' : '' ?> <?= $soldOut ? 'disabled' : '' ?>><?= htmlspecialchars($e['event_name']) ?> - RM<?= number_format($e['ticket_price'], 2) ?> (<?= $soldOut ? 'Sold Out' : (int)$e['remaining'] . ' left' ?>)</option>
+<option value="<?= (int)$e['id'] ?>" <?= $e['id'] == $selectedBooking ? 'selected' : '' ?> <?= $soldOut ? 'disabled' : '' ?>><?= htmlspecialchars($e['event_name']) ?> - RM<?= number_format($e['ticket_price'], 2) ?> (<?= $soldOut ? 'Unavailable' : (int)$e['remaining'] . ' available' ?>)</option>
 <?php endwhile; ?>
 </select>
 </label>

@@ -20,14 +20,14 @@ if ($bookingId < 1) {
 $stmt = $conn->prepare('SELECT * FROM events WHERE id = ?');
 $stmt->bind_param('i', $bookingId);
 $stmt->execute();
-$event = $stmt->get_result()->fetch_assoc();
+$resource = $stmt->get_result()->fetch_assoc();
 $stmt->close();
 
-if (!$event) {
-    die('Event not found.');
+if (!$resource) {
+    die('Resource not found.');
 }
 
-$isSeated = (bool)$event['has_seating'];
+$isSeated = (bool)$resource['has_seating'];
 $seatDetails = [];
 
 if ($isSeated) {
@@ -56,11 +56,11 @@ if ($isSeated) {
     }
 }
 
-$remaining = $event['total_tickets'] - $event['tickets_sold'];
-$total_price = $event['ticket_price'] * $quantity;
+$remaining = $resource['total_tickets'] - $resource['tickets_sold'];
+$total_price = $resource['ticket_price'] * $quantity;
 
 if (!$isSeated && $quantity > $remaining) {
-    $error = 'Not enough tickets remaining for this event.';
+    $error = 'Not enough availability remaining for this resource.';
 }
 
 if ($confirmed && !$error) {
@@ -112,7 +112,7 @@ if ($confirmed && !$error) {
             $error = 'One or more selected seats have just been taken by someone else. Please choose again.';
             $conn->rollback();
         } elseif (!$isSeated && $lockedEvent['tickets_sold'] + $quantity > $lockedEvent['total_tickets']) {
-            $error = 'Not enough tickets remaining for this event.';
+            $error = 'Not enough availability remaining for this resource.';
             $conn->rollback();
         } else {
             $total_price = $lockedEvent['ticket_price'] * $quantity;
@@ -165,8 +165,8 @@ require 'partials/header.php';
 <?php if ($error): ?><p class="alert alert-error"><?= htmlspecialchars($error) ?></p><?php endif; ?>
 
 <div class="order-summary">
-<div class="order-summary-row"><span><?= htmlspecialchars($event['event_name']) ?></span><span><?= htmlspecialchars(date('d M Y', strtotime($event['event_date']))) ?></span></div>
-<div class="order-summary-row"><span>Ticket price</span><span>RM<?= number_format($event['ticket_price'], 2) ?></span></div>
+<div class="order-summary-row"><span><?= htmlspecialchars($resource['event_name']) ?></span><span><?= htmlspecialchars(date('d M Y', strtotime($resource['event_date']))) ?></span></div>
+<div class="order-summary-row"><span>Booking rate</span><span>RM<?= number_format($resource['ticket_price'], 2) ?></span></div>
 <?php if ($isSeated): ?>
 <div class="order-summary-row"><span>Seats</span><span><?php
 $seatLabels = array_map(fn($s) => $s['row_label'] . $s['seat_number'], $seatDetails);

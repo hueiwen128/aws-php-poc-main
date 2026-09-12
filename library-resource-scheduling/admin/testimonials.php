@@ -4,17 +4,17 @@ require '../auth.php';
 require_admin();
 
 $testimonials = $conn->query('
-    SELECT t.id, t.comment, t.rating, t.created_at, u.name AS user_name, e.event_name
+    SELECT t.id, t.comment, t.rating, t.created_at, u.name AS user_name, e.event_name AS resource_name
     FROM testimonials t
     JOIN users u ON u.id = t.user_id
     JOIN events e ON e.id = t.booking_id
     ORDER BY t.created_at DESC
 ')->fetch_all(MYSQLI_ASSOC);
 
-$pageTitle = 'Testimonials';
+$pageTitle = 'Resource Feedback';
 require 'partials/header.php';
 ?>
-<h1>Testimonials</h1>
+<h1>Resource Feedback</h1>
 <?php if (empty($testimonials)): ?>
 <div class="empty-state">
 <div class="empty-state-icon">&#128172;</div>
@@ -24,7 +24,7 @@ require 'partials/header.php';
 <div class="testimonial-list">
 <?php foreach ($testimonials as $t): ?>
 <div class="testimonial-card">
-<span class="badge badge-accent"><?= htmlspecialchars($t['event_name']) ?></span>
+<span class="badge badge-accent"><?= htmlspecialchars($t['resource_name']) ?></span>
 <div class="testimonial-stars"><?= str_repeat('&#9733;', $t['rating']) . str_repeat('&#9734;', 5 - $t['rating']) ?></div>
 <p class="testimonial-comment"><?= nl2br(htmlspecialchars($t['comment'])) ?></p>
 <div class="testimonial-meta">

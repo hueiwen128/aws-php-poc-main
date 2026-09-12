@@ -1,6 +1,6 @@
 </main>
 <footer class="footer">
-<p>&copy; <?= date('Y') ?> Student Society Event Ticketing &middot; Admin Panel</p>
+<p>&copy; <?= date('Y') ?> Library Resource Scheduler &middot; Admin Panel</p>
 </footer>
 <script>
 (function () {

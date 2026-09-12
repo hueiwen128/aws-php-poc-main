@@ -8,30 +8,30 @@ $error = '';
 $uploadDir = __DIR__ . '/../uploads';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $event_name    = trim($_POST['event_name']);
-    $event_date    = $_POST['event_date'];
-    $venue         = trim($_POST['venue']);
-    $ticket_price  = (float)$_POST['ticket_price'];
+    $resource_name = trim($_POST['resource_name']);
+    $resource_date = $_POST['resource_date'];
+    $location      = trim($_POST['location']);
+    $booking_rate  = (float)$_POST['booking_rate'];
     $has_seating   = isset($_POST['has_seating']);
     $seat_rows     = (int)($_POST['seat_rows'] ?? 0);
     $seats_per_row = (int)($_POST['seats_per_row'] ?? 0);
     $total_tickets = $has_seating ? $seat_rows * $seats_per_row : (int)($_POST['total_tickets'] ?? 0);
 
-    [$image_url, $uploadError] = handle_image_upload($_FILES['image'] ?? null, $uploadDir, 'event');
+    [$image_url, $uploadError] = handle_image_upload($_FILES['image'] ?? null, $uploadDir, 'resource');
 
-    if ($event_name === '' || $event_date === '' || $venue === '') {
+    if ($resource_name === '' || $resource_date === '' || $location === '') {
         $error = 'All fields are required.';
     } elseif ($has_seating && ($seat_rows < 1 || $seats_per_row < 1)) {
         $error = 'Rows and seats per row must each be at least 1.';
     } elseif (!$has_seating && $total_tickets < 1) {
         $error = 'Total tickets must be at least 1.';
-    } elseif ($event_date < date('Y-m-d')) {
-        $error = 'Event date cannot be in the past.';
+    } elseif ($resource_date < date('Y-m-d')) {
+        $error = 'Resource date cannot be in the past.';
     } elseif ($uploadError) {
         $error = $uploadError;
     } else {
         $stmt = $conn->prepare('INSERT INTO events (event_name, event_date, venue, ticket_price, total_tickets, image_url, has_seating, seat_rows, seats_per_row) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
-        $stmt->bind_param('sssdisiii', $event_name, $event_date, $venue, $ticket_price, $total_tickets, $image_url, $has_seating, $seat_rows, $seats_per_row);
+        $stmt->bind_param('sssdisiii', $resource_name, $resource_date, $location, $booking_rate, $total_tickets, $image_url, $has_seating, $seat_rows, $seats_per_row);
         $stmt->execute();
         $bookingId = $stmt->insert_id;
         $stmt->close();
@@ -53,17 +53,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$pageTitle = 'Add Event';
+$pageTitle = 'Add Resource';
 require 'partials/header.php';
 ?>
 <div class="form-card">
-<h1>Add Event</h1>
+<h1>Add Resource</h1>
 <?php if ($error): ?><p class="alert alert-error"><?= htmlspecialchars($error) ?></p><?php endif; ?>
 <form method="post" enctype="multipart/form-data">
-<label>Event Name <input type="text" name="event_name" required></label>
-<label>Date <input type="date" name="event_date" min="<?= date('Y-m-d') ?>" required></label>
-<label>Venue <input type="text" name="venue" required></label>
-<label>Ticket Price (RM) <input type="number" name="ticket_price" step="0.01" min="0" required></label>
+<label>Resource Name <input type="text" name="resource_name" required></label>
+<label>Date <input type="date" name="resource_date" min="<?= date('Y-m-d') ?>" required></label>
+<label>Location <input type="text" name="location" required></label>
+<label>Booking Rate (RM) <input type="number" name="booking_rate" step="0.01" min="0" required></label>
 
 <label class="checkbox-label"><input type="checkbox" name="has_seating" id="has_seating"> Allow buyers to pick a specific seat</label>
 
@@ -76,11 +76,11 @@ require 'partials/header.php';
 <label>Rows <input type="number" name="seat_rows" id="seat_rows" min="1" max="26"></label>
 <label>Seats per Row <input type="number" name="seats_per_row" id="seats_per_row" min="1"></label>
 </div>
-<p class="form-hint">Total capacity: <span id="seat-total">0</span> seats. Rows are lettered A, B, C... Seat map cannot be changed after the event is created.</p>
+<p class="form-hint">Total capacity: <span id="seat-total">0</span> seats. Rows are lettered A, B, C... Seat map cannot be changed after the resource is created.</p>
 </div>
 
 <label>Photo <input type="file" name="image" accept="image/jpeg,image/png,image/gif,image/webp"></label>
-<button type="submit">Add Event</button>
+<button type="submit">Add Resource</button>
 </form>
 <script>
 (function () {

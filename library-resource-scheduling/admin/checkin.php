@@ -23,7 +23,7 @@ if ($token !== '') {
     $stmt = $conn->prepare('
         SELECT t.id, t.qr_token, t.checked_in_at, o.id AS order_id,
                u.name AS user_name, u.email AS user_email,
-               e.event_name, e.event_date, e.venue,
+               e.event_name AS resource_name, e.event_date, e.venue,
                s.row_label, s.seat_number
         FROM tickets t
         JOIN orders o ON o.id = t.order_id
@@ -39,27 +39,27 @@ if ($token !== '') {
     $notFound = !$ticket;
 }
 
-$pageTitle = 'Ticket Check-In';
+$pageTitle = 'Booking Check-In';
 require 'partials/header.php';
 ?>
-<h1>Ticket Check-In</h1>
+<h1>Booking Check-In</h1>
 
 <?php if ($justMarked): ?><p class="alert alert-success">Checked in successfully.</p><?php endif; ?>
 
 <div class="form-card" style="max-width:480px;">
 <form method="get" action="checkin.php">
-<label>Ticket Code <input type="text" name="token" id="checkin-token" placeholder="Scan or paste the ticket's QR code" autocomplete="off" autofocus></label>
+<label>Booking Pass Code <input type="text" name="token" id="checkin-token" placeholder="Scan or paste the booking pass QR code" autocomplete="off" autofocus></label>
 <button type="submit">Look Up</button>
 </form>
 
 <?php if ($notFound): ?>
-<p class="alert alert-error">No ticket found for that code.</p>
+<p class="alert alert-error">No booking pass found for that code.</p>
 <?php elseif ($ticket): ?>
 <div class="order-summary" style="margin-top:20px;">
-<div class="order-summary-row"><span>Attendee</span><span><?= htmlspecialchars($ticket['user_name']) ?></span></div>
+<div class="order-summary-row"><span>Library User</span><span><?= htmlspecialchars($ticket['user_name']) ?></span></div>
 <div class="order-summary-row"><span>Email</span><span><?= htmlspecialchars($ticket['user_email']) ?></span></div>
-<div class="order-summary-row"><span>Event</span><span><?= htmlspecialchars($ticket['event_name']) ?></span></div>
-<div class="order-summary-row"><span>Date / Venue</span><span><?= htmlspecialchars(date('d M Y', strtotime($ticket['event_date']))) ?> &middot; <?= htmlspecialchars($ticket['venue']) ?></span></div>
+<div class="order-summary-row"><span>Resource</span><span><?= htmlspecialchars($ticket['resource_name']) ?></span></div>
+<div class="order-summary-row"><span>Date / Location</span><span><?= htmlspecialchars(date('d M Y', strtotime($ticket['event_date']))) ?> &middot; <?= htmlspecialchars($ticket['venue']) ?></span></div>
 <?php if ($ticket['row_label']): ?>
 <div class="order-summary-row"><span>Seat</span><span><?= htmlspecialchars($ticket['row_label'] . $ticket['seat_number']) ?></span></div>
 <?php endif; ?>

@@ -2,25 +2,25 @@
 require 'config.php';
 require 'auth.php';
 
-$events = $conn->query('SELECT *, (total_tickets - tickets_sold) AS remaining FROM events ORDER BY event_date')->fetch_all(MYSQLI_ASSOC);
+$resources = $conn->query('SELECT *, (total_tickets - tickets_sold) AS remaining FROM events ORDER BY event_date')->fetch_all(MYSQLI_ASSOC);
 
-$pageTitle = 'Event Schedule';
+$pageTitle = 'Resource Schedule';
 require 'partials/header.php';
 ?>
 <div class="page-header">
-<h1>Event Schedule</h1>
-<p>Full timetable of upcoming society events, earliest first.</p>
+<h1>Resource Schedule</h1>
+<p>Full timetable of library resources, earliest first.</p>
 </div>
 
-<?php if (empty($events)): ?>
+<?php if (empty($resources)): ?>
 <div class="empty-state">
 <div class="empty-state-icon">&#128197;</div>
-<p>No events scheduled yet.</p>
+<p>No resources scheduled yet.</p>
 </div>
 <?php else: ?>
 <table>
-<tr><th>Date</th><th>Event</th><th>Venue</th><th>Price (RM)</th><th>Seats Remaining</th><th>Actions</th></tr>
-<?php foreach ($events as $e): ?>
+<tr><th>Date</th><th>Resource</th><th>Location</th><th>Rate (RM)</th><th>Slots Remaining</th><th>Actions</th></tr>
+<?php foreach ($resources as $e): ?>
 <tr>
 <td><?= htmlspecialchars(date('D, d M Y', strtotime($e['event_date']))) ?></td>
 <td><?= htmlspecialchars($e['event_name']) ?></td>
@@ -29,9 +29,9 @@ require 'partials/header.php';
 <td><?= (int)$e['remaining'] ?> / <?= (int)$e['total_tickets'] ?></td>
 <td>
 <?php if (current_user_id()): ?>
-<a class="btn btn-small" href="create.php?bookingId=<?= (int)$e['id'] ?>">Buy Tickets</a>
+<a class="btn btn-small" href="create.php?bookingId=<?= (int)$e['id'] ?>">Reserve</a>
 <?php else: ?>
-<a class="btn btn-small btn-secondary" href="login.php">Login to Buy</a>
+<a class="btn btn-small btn-secondary" href="login.php">Login to Reserve</a>
 <?php endif; ?>
 </td>
 </tr>

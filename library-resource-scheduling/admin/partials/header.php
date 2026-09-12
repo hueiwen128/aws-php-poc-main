@@ -18,12 +18,12 @@
 </head>
 <body>
 <nav class="navbar">
-<a class="brand" href="events.php"><img src="../assets/tarumt-logo.png" alt="TAR UMT" class="brand-logo">Admin &middot; Event Ticketing</a>
+<a class="brand" href="events.php"><img src="../assets/tarumt-logo.png" alt="TAR UMT" class="brand-logo">Admin &middot; Library Resource Scheduler</a>
 <div class="nav-links">
-<a href="events.php" class="<?= $currentPage === 'events.php' ? 'active' : '' ?>">Events</a>
-<a href="orders.php" class="<?= $currentPage === 'orders.php' ? 'active' : '' ?>">Orders</a>
+<a href="events.php" class="<?= $currentPage === 'events.php' ? 'active' : '' ?>">Resources</a>
+<a href="orders.php" class="<?= $currentPage === 'orders.php' ? 'active' : '' ?>">Bookings</a>
 <a href="checkin.php" class="<?= $currentPage === 'checkin.php' ? 'active' : '' ?>">Check-In</a>
-<a href="testimonials.php" class="<?= $currentPage === 'testimonials.php' ? 'active' : '' ?>">Testimonials</a>
+<a href="testimonials.php" class="<?= $currentPage === 'testimonials.php' ? 'active' : '' ?>">Feedback</a>
 <a href="messages.php" class="<?= $currentPage === 'messages.php' ? 'active' : '' ?>">Messages</a>
 <a href="users.php" class="<?= $currentPage === 'users.php' ? 'active' : '' ?>">Users</a>
 <a href="../logout.php">Logout</a>

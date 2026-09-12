@@ -7,13 +7,13 @@ require 'partials/header.php';
 ?>
 <div class="page-header">
 <h1>About This Platform</h1>
-<p>What Student Society Event Ticketing is, and how it works.</p>
+<p>Reserve library resources and study spaces from one simple schedule.</p>
 </div>
 
 <section>
 <h2>Our Mission</h2>
-<p>Student Society Event Ticketing gives every registered campus society a single place to sell
-tickets for their events — cultural nights, band battles, charity dinners and more — without
+<p>Library Resource Scheduler gives every library user a single place to reserve
+rooms, equipment, study spaces, and other shared resources without
 relying on manual sign-up sheets or spreadsheets that run out of seats.</p>
 </section>
 
@@ -22,17 +22,17 @@ relying on manual sign-up sheets or spreadsheets that run out of seats.</p>
 <div class="card-grid">
 <div class="card">
 <div class="card-icon">&#128197;</div>
-<h3>1. Browse Events</h3>
-<p>See every upcoming event with its date, venue and live ticket availability.</p>
+<h3>1. Browse Resources</h3>
+<p>See every available library resource with its schedule, location, and live availability.</p>
 </div>
 <div class="card">
 <div class="card-icon">&#127903;</div>
-<h3>2. Buy Tickets</h3>
-<p>Choose how many tickets you need — the system checks availability in real time.</p>
+<h3>2. Make a Booking</h3>
+<p>Choose the quantity you need; the system checks resource availability in real time.</p>
 </div>
 <div class="card">
 <div class="card-icon">&#9989;</div>
-<h3>3. Manage Orders</h3>
+<h3>3. Manage Bookings</h3>
 <p>Change the quantity or cancel an order anytime from your homepage.</p>
 </div>
 </div>

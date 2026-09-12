@@ -20,12 +20,12 @@ if (!$order) {
 $stmt = $conn->prepare('SELECT has_seating FROM events WHERE id = ?');
     $stmt->bind_param('i', $order['booking_id']);
 $stmt->execute();
-$eventSeating = $stmt->get_result()->fetch_assoc();
+$resourceSeating = $stmt->get_result()->fetch_assoc();
 $stmt->close();
-$isSeated = (bool)($eventSeating['has_seating'] ?? false);
+$isSeated = (bool)($resourceSeating['has_seating'] ?? false);
 
 if ($isSeated) {
-    die('This order has assigned seats and cannot be changed. Cancel the order and book again if you need different seats.');
+    die('This booking has assigned seats and cannot be changed. Cancel the booking and make a new one if you need different seats.');
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -36,17 +36,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $stmt = $conn->prepare('SELECT ticket_price, total_tickets, tickets_sold FROM events WHERE id = ? FOR UPDATE');
     $stmt->bind_param('i', $order['booking_id']);
     $stmt->execute();
-    $event = $stmt->get_result()->fetch_assoc();
+    $resource = $stmt->get_result()->fetch_assoc();
     $stmt->close();
 
-    $available = $event['total_tickets'] - $event['tickets_sold'] + $order['quantity'];
+    $available = $resource['total_tickets'] - $resource['tickets_sold'] + $order['quantity'];
 
     if ($new_quantity < 1 || $new_quantity > $available) {
-        $error = 'Invalid quantity. Only ' . $available . ' tickets available.';
+        $error = 'Invalid quantity. Only ' . $available . ' booking slots are available.';
         $conn->rollback();
     } else {
         $diff = $new_quantity - $order['quantity'];
-        $total_price = $event['ticket_price'] * $new_quantity;
+        $total_price = $resource['ticket_price'] * $new_quantity;
 
         $stmt = $conn->prepare('UPDATE orders SET quantity=?, total_price=? WHERE id=? AND user_id=?');
         $stmt->bind_param('idii', $new_quantity, $total_price, $id, $uid);
@@ -70,16 +70,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $stmt->close();
 }
 
-$pageTitle = 'Edit Order';
+$pageTitle = 'Edit Booking';
 require 'partials/header.php';
 ?>
 <div class="form-card">
-<h1>Edit Ticket Order</h1>
+<h1>Edit Booking</h1>
 <?php if ($error): ?><p class="alert alert-error"><?= htmlspecialchars($error) ?></p><?php endif; ?>
 <form method="post">
 <input type="hidden" name="id" value="<?= (int)$order['id'] ?>">
 <label>Quantity <input type="number" name="quantity" min="1" value="<?= (int)$order['quantity'] ?>" required></label>
-<button type="submit">Update Order</button>
+<button type="submit">Update Booking</button>
 </form>
 <p><a class="btn btn-secondary btn-small" href="index.php">Back to home</a></p>
 </div>

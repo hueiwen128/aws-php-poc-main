@@ -8,14 +8,14 @@ $bookingId = (int)($_GET['bookingId'] ?? 0);
 $stmt = $conn->prepare('SELECT * FROM events WHERE id = ?');
 $stmt->bind_param('i', $bookingId);
 $stmt->execute();
-$event = $stmt->get_result()->fetch_assoc();
+$resource = $stmt->get_result()->fetch_assoc();
 $stmt->close();
 
-if (!$event) {
-    die('Event not found.');
+if (!$resource) {
+    die('Resource not found.');
 }
 
-if (!$event['has_seating']) {
+if (!$resource['has_seating']) {
     header('Location: create.php?bookingId=' . $bookingId);
     exit;
 }
@@ -36,7 +36,7 @@ require 'partials/header.php';
 ?>
 <div class="form-card" style="max-width:720px;">
 <h1>Select Your Seats</h1>
-<p><?= htmlspecialchars($event['event_name']) ?> &middot; <?= htmlspecialchars(date('d M Y', strtotime($event['event_date']))) ?> &middot; <?= htmlspecialchars($event['venue']) ?> &middot; RM<?= number_format($event['ticket_price'], 2) ?> / seat</p>
+<p><?= htmlspecialchars($resource['event_name']) ?> &middot; <?= htmlspecialchars(date('d M Y', strtotime($resource['event_date']))) ?> &middot; <?= htmlspecialchars($resource['venue']) ?> &middot; RM<?= number_format($resource['ticket_price'], 2) ?> / seat</p>
 
 <div class="seat-legend">
 <span class="seat-legend-item"><span class="seat-legend-swatch"></span> Available</span>
@@ -45,7 +45,7 @@ require 'partials/header.php';
 </div>
 
 <form method="post" action="payment.php" id="seat-form">
-<input type="hidden" name="bookingId" value="<?= (int)$event['id'] ?>">
+<input type="hidden" name="bookingId" value="<?= (int)$resource['id'] ?>">
 <div class="seat-map">
 <?php foreach ($rows as $rowLabel => $rowSeats): ?>
 <div class="seat-row">
@@ -70,7 +70,7 @@ require 'partials/header.php';
 </div>
 <script>
 (function () {
-    var price = <?= (float)$event['ticket_price'] ?>;
+    var price = <?= (float)$resource['ticket_price'] ?>;
     var seatLabels = document.querySelectorAll('[data-seat-toggle]');
     var countEl = document.getElementById('selected-count');
     var totalEl = document.getElementById('selected-total');

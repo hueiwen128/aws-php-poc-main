@@ -33,7 +33,7 @@ require 'partials/header.php';
 ?>
 <div class="page-header">
 <h1>Contact Us</h1>
-<p>Have a question about an event or an order? Get in touch.</p>
+<p>Have a question about a resource or booking? Get in touch.</p>
 </div>
 
 <section>

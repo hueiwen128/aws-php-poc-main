@@ -2,13 +2,13 @@
 <footer class="site-footer">
 <div class="footer-grid">
 <div class="footer-brand">
-<div class="footer-brand-name">Student Society Event Ticketing</div>
-<p>Buy tickets for campus society events &mdash; cultural nights, band battles, charity dinners and more.</p>
+<div class="footer-brand-name">Library Resource Scheduler</div>
+<p>Reserve rooms, equipment, and other library resources.</p>
 </div>
 <div class="footer-links">
 <h4>Explore</h4>
 <a href="index.php">Home</a>
-<a href="events.php">Events</a>
+<a href="events.php">Resources</a>
 <a href="schedule.php">Schedule</a>
 <a href="testimonials.php">Testimonials</a>
 </div>
@@ -24,7 +24,7 @@
 </div>
 </div>
 <div class="footer-bottom">
-<p>&copy; <?= date('Y') ?> Student Society Event Ticketing &middot; AMIT3253 Sample Project</p>
+<p>&copy; <?= date('Y') ?> Library Resource Scheduler &middot; AMIT3253 Sample Project</p>
 </div>
 </footer>
 <div id="lightbox" class="lightbox-overlay">

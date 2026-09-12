@@ -12,7 +12,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $uid      = current_user_id();
 
     if ($bookingId < 1 || $comment === '' || $rating < 1 || $rating > 5) {
-        $error = 'Please choose an event, write a comment, and pick a rating between 1 and 5.';
+        $error = 'Please choose a resource, write a comment, and pick a rating between 1 and 5.';
     } else {
         $stmt = $conn->prepare('INSERT INTO testimonials (user_id, booking_id, comment, rating) VALUES (?, ?, ?, ?)');
         $stmt->bind_param('iisi', $uid, $bookingId, $comment, $rating);
@@ -26,22 +26,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$events = $conn->query('SELECT id, event_name FROM events ORDER BY event_name')->fetch_all(MYSQLI_ASSOC);
+$resources = $conn->query('SELECT id, event_name FROM events ORDER BY event_name')->fetch_all(MYSQLI_ASSOC);
 
 $testimonials = $conn->query('
-    SELECT t.id, t.comment, t.rating, t.created_at, t.user_id, u.name AS user_name, e.event_name
+    SELECT t.id, t.comment, t.rating, t.created_at, t.user_id, u.name AS user_name, e.event_name AS resource_name
     FROM testimonials t
     JOIN users u ON u.id = t.user_id
     JOIN events e ON e.id = t.booking_id
     ORDER BY t.created_at DESC
 ')->fetch_all(MYSQLI_ASSOC);
 
-$pageTitle = 'Testimonials';
+$pageTitle = 'Resource Feedback';
 require 'partials/header.php';
 ?>
 <div class="page-header">
-<h1>Testimonials</h1>
-<p>What attendees are saying about past society events.</p>
+<h1>Resource Feedback</h1>
+<p>What library users are saying about their bookings.</p>
 </div>
 
 <?php if (current_user_id()): ?>
@@ -49,10 +49,10 @@ require 'partials/header.php';
 <h2>Leave a Comment</h2>
 <?php if ($error): ?><p class="alert alert-error"><?= htmlspecialchars($error) ?></p><?php endif; ?>
 <form method="post">
-<label>Event
+<label>Resource
 <select name="bookingId" required>
-<option value="">-- Select an event --</option>
-<?php foreach ($events as $e): ?>
+<option value="">-- Select a resource --</option>
+<?php foreach ($resources as $e): ?>
 <option value="<?= (int)$e['id'] ?>"><?= htmlspecialchars($e['event_name']) ?></option>
 <?php endforeach; ?>
 </select>
@@ -83,7 +83,7 @@ require 'partials/header.php';
 <div class="testimonial-list">
 <?php foreach ($testimonials as $t): ?>
 <div class="testimonial-card">
-<span class="badge badge-accent"><?= htmlspecialchars($t['event_name']) ?></span>
+<span class="badge badge-accent"><?= htmlspecialchars($t['resource_name']) ?></span>
 <div class="testimonial-stars"><?= str_repeat('&#9733;', $t['rating']) . str_repeat('&#9734;', 5 - $t['rating']) ?></div>
 <p class="testimonial-comment"><?= nl2br(htmlspecialchars($t['comment'])) ?></p>
 <div class="testimonial-meta">

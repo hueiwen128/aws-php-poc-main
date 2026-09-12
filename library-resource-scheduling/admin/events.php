@@ -7,17 +7,17 @@ require_admin();
 $flashError = $_SESSION['flash_error'] ?? null;
 unset($_SESSION['flash_error']);
 
-$events = $conn->query('SELECT *, (total_tickets - tickets_sold) AS remaining FROM events ORDER BY event_date');
+$resources = $conn->query('SELECT *, (total_tickets - tickets_sold) AS remaining FROM events ORDER BY event_date');
 
-$pageTitle = 'Manage Events';
+$pageTitle = 'Manage Resources';
 require 'partials/header.php';
 ?>
-<h1>Events</h1>
-<p><a class="btn btn-small" href="event_create.php">+ Add Event</a></p>
+<h1>Library Resources</h1>
+<p><a class="btn btn-small" href="event_create.php">+ Add Resource</a></p>
 <?php if ($flashError): ?><p class="alert alert-error"><?= htmlspecialchars($flashError) ?></p><?php endif; ?>
 <table>
-<tr><th>Photo</th><th>Name</th><th>Date</th><th>Venue</th><th>Price (RM)</th><th>Type</th><th>Sold / Total</th><th>Actions</th></tr>
-<?php while ($e = $events->fetch_assoc()): ?>
+<tr><th>Photo</th><th>Resource</th><th>Date</th><th>Location</th><th>Rate (RM)</th><th>Type</th><th>Booked / Total</th><th>Actions</th></tr>
+<?php while ($e = $resources->fetch_assoc()): ?>
 <tr>
 <td><img class="table-thumb" src="<?= htmlspecialchars(entity_image_url($e)) ?>" alt="<?= htmlspecialchars($e['event_name']) ?>" loading="lazy"></td>
 <td><?= htmlspecialchars($e['event_name']) ?></td>
@@ -28,7 +28,7 @@ require 'partials/header.php';
 <td><?= (int)$e['tickets_sold'] ?> / <?= (int)$e['total_tickets'] ?></td>
 <td>
 <a class="btn btn-secondary btn-small" href="event_edit.php?id=<?= (int)$e['id'] ?>">Edit</a>
-<form action="event_delete.php" method="post" style="display:inline" onsubmit="return confirm('Delete this event? Any existing orders for it must be removed first.');">
+<form action="event_delete.php" method="post" style="display:inline" onsubmit="return confirm('Delete this resource? Any existing bookings for it must be removed first.');">
 <input type="hidden" name="id" value="<?= (int)$e['id'] ?>">
 <button type="submit" class="btn-small btn-danger">Delete</button>
 </form>
