@@ -27,7 +27,7 @@ variable "target_group_arn" {
 variable "instance_type" {
   description = "EC2 instance type. Bump this (e.g. to t3.small) if t3.micro is insufficient under load - no other changes needed."
   type        = string
-  default     = "t3.micro"
+  default     = "t3.small"
 }
 
 variable "instance_profile_name" {
@@ -77,4 +77,9 @@ variable "cpu_target_value" {
   description = "Target average CPU utilization (%) for the scaling policy."
   type        = number
   default     = 60
+}
+
+variable "log_group_name" {
+  description = "CloudWatch Logs group name (from the monitoring module) that the CloudWatch Agent ships Apache/PHP logs to."
+  type        = string
 }
