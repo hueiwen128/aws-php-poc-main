@@ -24,7 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($has_seating && ($seat_rows < 1 || $seats_per_row < 1)) {
         $error = 'Rows and seats per row must each be at least 1.';
     } elseif (!$has_seating && $total_tickets < 1) {
-        $error = 'Total tickets must be at least 1.';
+        $error = 'Total booking slots must be at least 1.';
     } elseif ($resource_date < date('Y-m-d')) {
         $error = 'Resource date cannot be in the past.';
     } elseif ($uploadError) {
@@ -65,10 +65,10 @@ require 'partials/header.php';
 <label>Location <input type="text" name="location" required></label>
 <label>Booking Rate (RM) <input type="number" name="booking_rate" step="0.01" min="0" required></label>
 
-<label class="checkbox-label"><input type="checkbox" name="has_seating" id="has_seating"> Allow buyers to pick a specific seat</label>
+<label class="checkbox-label"><input type="checkbox" name="has_seating" id="has_seating"> Allow users to pick a specific seat</label>
 
 <div id="general-fields">
-<label>Total Tickets <input type="number" name="total_tickets" min="1" id="total_tickets_input"></label>
+<label>Total Slots <input type="number" name="total_tickets" min="1" id="total_tickets_input"></label>
 </div>
 
 <div id="seating-fields" style="display:none;">

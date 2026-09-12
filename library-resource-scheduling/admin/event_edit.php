@@ -23,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $resource_date = $_POST['resource_date'];
     $location      = trim($_POST['location']);
     $booking_rate  = (float)$_POST['booking_rate'];
-    $total_tickets = (int)$_POST['total_tickets'];
+    $total_tickets = (int)($_POST['total_tickets'] ?? 0);
 
     [$newImageUrl, $uploadError] = handle_image_upload($_FILES['image'] ?? null, $uploadDir, 'resource');
     $image_url = $newImageUrl ?? $resource['image_url'];
