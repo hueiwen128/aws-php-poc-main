@@ -1,48 +1,48 @@
-# Student Society & Event Ticketing Platform
+# Library Resource Scheduling Platform
 
 A minimal PHP + MySQL CRUD web app for the **AMIT3253 Cloud Computing for Business**
-capstone assignment. Students browse campus events (concerts, society nights,
-talks), buy tickets against a live inventory count, and simulate paying for them.
+capstone assignment. Students browse library resources, reserve available capacity,
+and manage their bookings.
 Use this folder as-is as your Phase 2/3 starting point so you can focus on the AWS
 infrastructure (VPC, EC2, RDS, ELB, ASG) instead of writing app code from scratch.
 
 ![Homepage screenshot](screenshots/homepage.png)
-*Homepage — browse events as photo cards, general admission or assigned seating.*
+*Homepage — browse library resources as photo cards with live availability.*
 
 ![Seat picker](screenshots/seat-select.png)
-*`seat_select.php` — pick exact seats for events with assigned seating.*
+*`seat_select.php` — pick exact seats for resources with assigned seating.*
 
-![QR tickets on the confirmation page](screenshots/qr-tickets.png)
-*Confirmation page — one QR code per ticket, generated client-side, for admin check-in.*
+![QR booking passes on the confirmation page](screenshots/qr-tickets.png)
+*Confirmation page — one QR code per booking pass, generated client-side, for admin check-in.*
 
 ## Features
 
 **Public site**
-- Browse events as photo cards, with search on the homepage.
-- Buy tickets by quantity against `total_tickets` / `tickets_sold` — the app won't
-  let you buy more tickets than remain. A sold-out event can't even be selected in
+- Browse library resources as photo cards, with search on the homepage.
+- Reserve by quantity against `total_tickets` / `tickets_sold` — the app won't
+   let you make more bookings than remain. An unavailable resource can't even be selected in
   the first place: its "Buy Tickets" button on the homepage becomes a disabled "Sold
   Out" button, and its option in the event dropdown is disabled too, not just
   rejected after you try.
 - **`payment.php`** — a two-step simulated checkout (review → confirm) supporting
   either card details or FPX bank transfer, with server-side validation branching on
   the selected payment method.
-- **Assigned seating for events that need it.** An event can optionally have
+- **Assigned seating for resources that need it.** A resource can optionally have
   `has_seating` turned on with a rows × seats-per-row layout (`seat_select.php`) —
   buyers click their exact seats on a live map (taken seats are greyed out) instead
   of just picking a quantity. Booking a seat is concurrency-safe (`SELECT ... FOR
   UPDATE` on the chosen seat rows inside a transaction), so two buyers can't land the
-  same seat in a race. Events without seating keep the original quantity-based flow.
-- **QR ticket + check-in.** After a successful payment, every ticket purchased (one
-  per seat, or one per unit for quantity-based events) gets its own QR code on the
+   same seat in a race. Resources without seating keep the original quantity-based flow.
+- **QR booking pass + check-in.** After a confirmed booking, every pass (one per seat,
+   or one per unit for quantity-based resources) gets its own QR code on the
   confirmation page (rendered client-side, no external service call — see
   `assets/js/qrcode.js`). The QR encodes a long random token, **not** the attendee's
   name/email, so a photographed or glimpsed QR code can't leak personal info; admin's
-  `admin/checkin.php` looks up the attendee/event/seat from that token and marks the
-  ticket present, safely idempotent if scanned twice.
-- "My Orders" on the homepage, with edit/cancel for your own orders and a "View
-  Tickets" link back to the QR codes. Editing quantity is disabled for seated-event
-  orders (cancel and rebook instead, since a specific seat can't be reassigned by
+   `admin/checkin.php` looks up the user/resource/seat from that token and marks access,
+   safely idempotent if scanned twice.
+- "My Bookings" on the homepage, with edit/cancel for your own bookings and a "View
+   Booking Passes" link back to the QR codes. Editing quantity is disabled for seated-resource
+   bookings (cancel and rebook instead, since a specific seat can't be reassigned by
   just changing a number).
 - Register/login/logout, account page, dark/light mode, password visibility toggle,
   TARUMT faculty dropdown at registration.
@@ -50,16 +50,16 @@ infrastructure (VPC, EC2, RDS, ELB, ASG) instead of writing app code from scratc
 
 **Admin panel** (`admin/`, gated by an `is_admin` flag — admins land directly on
 `admin/events.php`, never the public site)
-- Full CRUD for events: name, date, venue, ticket price, total tickets, photo.
-  Event date cannot be set in the past, and total tickets can't be reduced below
+- Full CRUD for resources: name, date, location, booking rate, capacity, photo.
+   Resource date cannot be set in the past, and capacity can't be reduced below
   what's already sold. Optionally toggle assigned seating (rows × seats per row) at
   creation time — the seat map is generated immediately and can't be changed
-  afterwards (only the event's other details stay editable).
-- View/cancel any user's order, and see how many of each order's tickets have been
-  checked in.
-- **`admin/checkin.php`** — paste or scan a ticket's QR token to look up the
-  attendee, event, and seat, then mark them present. Re-scanning an already-checked-in
-  ticket shows the original check-in time instead of a second "Mark Present" button.
+   afterwards (only the resource's other details stay editable).
+- View/cancel any user's booking, and see how many booking passes have been
+   checked in.
+- **`admin/checkin.php`** — paste or scan a booking pass QR token to look up the
+   user, resource, and seat, then mark it accessed. Re-scanning an already-checked-in
+   pass shows the original check-in time instead of a second "Mark Present" button.
 - Moderate testimonials and view contact messages.
 - Manage user accounts: promote/demote admin access, delete an account (cascades — deleting a user also deletes all of their bookings/orders/tickets and testimonials in the same transaction, so there's nothing left over to clean up manually), or create a brand-new admin account directly (`admin/user_create.php`) without needing that person to self-register first. An admin can never delete or demote their own account.
 
@@ -82,16 +82,16 @@ patterns to reuse elsewhere in your project.
 ## Quick start (local)
 
 1. Create the database and import the schema (this also seeds an admin account and
-   six sample events — three general-admission, three with assigned seating — each
+   six sample resources — three general-capacity, three with assigned seating — each
    with a real seat map generated automatically):
    ```
-   mysql -u root -p -e "CREATE DATABASE event_ticketing_db"
-   mysql -u root -p event_ticketing_db < schema.sql
+   mysql -u root -p -e "CREATE DATABASE library_resource_scheduling_db"
+   mysql -u root -p library_resource_scheduling_db < schema.sql
    ```
 2. Point `config.php` at your MySQL instance — either edit the fallback values
    directly, or export environment variables before starting PHP:
    ```
-   DB_HOST=localhost DB_USER=root DB_PASS=yourpassword DB_NAME=event_ticketing_db
+   DB_HOST=localhost DB_USER=root DB_PASS=yourpassword DB_NAME=library_resource_scheduling_db
    ```
 3. Serve the folder, e.g.:
    ```
@@ -120,21 +120,21 @@ Regular users register their own accounts via the Register page.
 | `auth.php` | Session helpers: `current_user_id()`, `require_login()`, `require_admin()`, etc. |
 | `helpers.php` | Image upload/delete helpers, faculty list, entity image URL resolver |
 | `register.php` / `login.php` / `logout.php` | Account creation and session login (passwords hashed, never plaintext) |
-| `index.php` | Public landing page — event cards + "My Orders" |
-| `create.php` / `edit.php` / `delete.php` | Order CRUD, requires login + ownership |
-| `seat_select.php` | Seat-map picker for events with `has_seating = 1` |
-| `payment.php` | Simulated checkout (card or FPX); creates one `tickets` row (with QR token) per seat/unit purchased |
-| `confirmation.php` | Order receipt + one QR code per ticket |
+| `index.php` | Public landing page — resource cards + "My Bookings" |
+| `create.php` / `edit.php` / `delete.php` | Booking CRUD, requires login + ownership |
+| `seat_select.php` | Seat-map picker for resources with `has_seating = 1` |
+| `payment.php` | Booking confirmation (card or FPX); creates one booking pass row with a QR token per seat/unit |
+| `confirmation.php` | Booking receipt + one QR code per booking pass |
 | `events.php`, `about.php`, `contact.php`, `testimonials.php` | Public informational pages |
 | `partials/header.php` / `partials/footer.php` | Shared navbar/footer, included by every page |
-| `admin/` | Admin-only CRUD for events, orders, testimonials, messages, users, plus `admin/checkin.php` for QR ticket check-in |
+| `admin/` | Admin-only CRUD for resources, bookings, feedback, messages, users, plus `admin/checkin.php` for QR booking-pass check-in |
 | `assets/js/qrcode.js` | Vendored client-side QR code generator ([kazuhikoarase/qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator), MIT) — no external network calls at runtime |
-| `uploads/` | Uploaded event photos |
-| `style.css` | Shared styling (navbar, cards, forms, tables, seat map, tickets, dark/light mode) |
+| `uploads/` | Uploaded resource photos |
+| `style.css` | Shared styling (navbar, cards, forms, tables, seat map, booking passes, dark/light mode) |
 
-## Event photos: local uploads now, S3 as an exercise
+## Resource photos: local uploads now, S3 as an exercise
 
-`events.image_url` stores a path like `/uploads/event_xxx.jpg`. Uploads are
+`events.image_url` stores a path like `/uploads/resource_xxx.jpg`. Uploads are
 validated with `getimagesize()` (not just the file extension), capped at 5MB, and
 saved into `uploads/`. **Deliberately not wired to Amazon S3** — that's a natural
 next exercise: swap `move_uploaded_file()` for an S3 `PutObject` call and store the
@@ -174,11 +174,11 @@ Notes for EC2 deployment:
 5. **Copy this folder onto the instance** (run from your local machine, not the SSH
    session):
    ```
-   scp -i your-key.pem -r ./event-ticketing ec2-user@<public-ipv4>:/tmp/
+   scp -i your-key.pem -r ./library-resource-scheduling ec2-user@<public-ipv4>:/tmp/
    ```
    Then on the instance:
    ```
-   sudo cp -r /tmp/event-ticketing/* /var/www/html/
+   sudo cp -r /tmp/library-resource-scheduling/* /var/www/html/
    sudo chown -R apache:apache /var/www/html
    sudo chmod -R 775 /var/www/html/uploads
    ```

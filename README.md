@@ -12,7 +12,6 @@ or reference the others.
 |---|---|---|
 | `sports-facility-booking/` | Campus Sports & Facilities Amenities | Facility bookings |
 | `library-resource-scheduling/` | Academic & Library Resource Scheduling | Room bookings, equipment loans, book loans |
-| `event-ticketing/` | Student Society & Event Ticketing | Event ticket orders (general admission or assigned seating), with QR check-in |
 | `shuttle-bus-ticketing/` | Campus Shuttle Bus & Transport Ticketing | Shuttle route tickets |
 | `vendor-services-booking/` | On-Campus Commercial & Vendor Services | Vendor service slot bookings with a price estimate |
 
@@ -21,7 +20,7 @@ or reference the others.
 | | |
 |---|---|
 | **Sports Facility Booking**<br>![Sports facility booking homepage](sports-facility-booking/screenshots/homepage.png) | **Library Resource Scheduling**<br>![Library resource scheduling homepage](library-resource-scheduling/screenshots/homepage.png) |
-| **Event Ticketing**<br>![Event ticketing homepage](event-ticketing/screenshots/homepage.png) | **Shuttle Bus Ticketing**<br>![Shuttle bus ticketing homepage](shuttle-bus-ticketing/screenshots/homepage.png) |
+| **Shuttle Bus Ticketing**<br>![Shuttle bus ticketing homepage](shuttle-bus-ticketing/screenshots/homepage.png) | **Vendor Services Booking**<br>![Vendor services booking homepage](vendor-services-booking/screenshots/homepage.png) |
 | **Vendor Services Booking**<br>![Vendor services booking homepage](vendor-services-booking/screenshots/homepage.png) | |
 
 Each folder is self-contained:
@@ -117,15 +116,6 @@ exercises for students who want to go further; see "Extending for extra marks" b
   date always today, with a late fine of RM0.50/day). Fines are only ever marked "paid"
   by an admin, never self-service. `admin/schedule.php` shows the room-booking grid with
   borrower identity.
-- **`event-ticketing/`** — Events can optionally have **assigned seating**: a seat map
-  (rows × seats-per-row) an admin sets at creation, with a live seat picker for buyers
-  (`seat_select.php`) instead of just a quantity. Every ticket purchased (one per seat,
-  or one per unit for general-admission events) gets its own **QR code** on the
-  confirmation page, generated entirely client-side (no external service call — see
-  `assets/js/qrcode.js`). The QR encodes a random opaque token, **not** the attendee's
-  personal info, so a photographed/glimpsed code can't leak anything — `admin/checkin.php`
-  looks up the attendee/event/seat from that token and marks them present, safely
-  idempotent if scanned twice.
 - **`shuttle-bus-ticketing/`** — Book a route by travel date + seat count; price is
   seats × the route's per-seat price. Seat capacity is checked against `total_seats`
   (capacity-based, multiple people can share a route/date). A route that's already
@@ -133,7 +123,7 @@ exercises for students who want to go further; see "Extending for extra marks" b
 - **`vendor-services-booking/`** — Each vendor has a `price_per_unit`/`unit_label` (e.g.
   RM0.20/page, RM5.00/kg) shown on every vendor card, and the booking form shows a
   live-computed price estimate as you set a quantity — deliberately **not** a real
-  checkout like `event-ticketing/payment.php`, since these are real-world
+  checkout like `library-resource-scheduling/payment.php`, since these are real-world
   pay-on-collection services. Each vendor also has a `capacity` (how many students it
   can serve in the same slot), since unlike a single-facility booking, a vendor
   realistically isn't limited to one customer per slot.

@@ -37,7 +37,7 @@ if aws s3api head-object --bucket "${artifact_bucket}" --key "${artifact_key}" -
   rm -rf /var/www/html/*
   unzip -o /tmp/assignment-app.zip -d /var/www/html
 else
-  echo "<?php http_response_code(200); echo 'assignment-event-ticketing: bootstrapped, waiting for first deploy.';" \
+  echo "<?php http_response_code(200); echo 'assignment-library-resource-scheduling: bootstrapped, waiting for first deploy.';" \
     > /var/www/html/index.php
   # Matches healthz.php's contract (no DB dependency) so the ALB target group
   # already sees this instance as healthy before the first real deploy.

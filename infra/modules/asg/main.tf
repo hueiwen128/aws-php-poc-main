@@ -43,7 +43,7 @@ resource "aws_launch_template" "app" {
     resource_type = "instance"
     tags = {
       Name = "${var.name_prefix}-ec2"
-      App  = "${var.name_prefix}-event-ticketing"
+      App  = "${var.name_prefix}-library-resource-scheduling"
     }
   }
 
@@ -88,7 +88,7 @@ resource "aws_autoscaling_group" "app" {
   # Used by the CD workflow to target instances via SSM Run Command.
   tag {
     key                 = "App"
-    value               = "${var.name_prefix}-event-ticketing"
+    value               = "${var.name_prefix}-library-resource-scheduling"
     propagate_at_launch = true
   }
 }

@@ -1,7 +1,7 @@
 name: DB - Seed Database (one-time)
 
 # Manual trigger only. Safe to accidentally run more than once - the seed
-# script checks whether event_ticketing_db.users already exists and skips the
+# script checks whether library_resource_scheduling_db.users already exists and skips the
 # import if so, rather than failing on duplicate-key errors from schema.sql's
 # seed INSERTs.
 on:
@@ -9,7 +9,7 @@ on:
 
 env:
   AWS_REGION: us-east-1
-  APP_TAG: assignment-event-ticketing
+  APP_TAG: assignment-library-resource-scheduling
   SCHEMA_KEY: db-init/schema.sql
   SCRIPT_KEY: db-init/seed-db.sh
 
@@ -46,11 +46,11 @@ jobs:
 
       - name: Upload schema.sql, seed script, and sample images to S3
         run: |
-          aws s3 cp event-ticketing/schema.sql "s3://${{ env.SCHEMA_BUCKET }}/${{ env.SCHEMA_KEY }}"
+          aws s3 cp library-resource-scheduling/schema.sql "s3://${{ env.SCHEMA_BUCKET }}/${{ env.SCHEMA_KEY }}"
           aws s3 cp infra/scripts/seed-db.sh "s3://${{ env.SCHEMA_BUCKET }}/${{ env.SCRIPT_KEY }}"
           # Upload sample event images so the seed data's image_url references
           # resolve. seed-db.sh will rewrite the DB paths to S3 URLs after import.
-          aws s3 sync event-ticketing/uploads/ "s3://${{ env.SCHEMA_BUCKET }}/uploads/" \
+          aws s3 sync library-resource-scheduling/uploads/ "s3://${{ env.SCHEMA_BUCKET }}/uploads/" \
             --exclude "index.html"
 
       - name: Run seed script on a running app instance via SSM
@@ -69,7 +69,7 @@ jobs:
           COMMAND_ID=$(aws ssm send-command \
             --document-name "AWS-RunShellScript" \
             --instance-ids "$INSTANCE_ID" \
-            --comment "assignment-event-ticketing db seed" \
+            --comment "assignment-library-resource-scheduling db seed" \
             --parameters '{"commands":[
               "aws s3 cp s3://${{ env.SCHEMA_BUCKET }}/${{ env.SCRIPT_KEY }} /tmp/seed-db.sh",
               "chmod +x /tmp/seed-db.sh",

@@ -24,7 +24,7 @@ date_default_timezone_set('Asia/Kuala_Lumpur');
 //   DB_HOST = your-db-identifier.xxxxxxxxxxxx.us-east-1.rds.amazonaws.com
 //   DB_USER = admin              (the master username you set when creating the RDS instance)
 //   DB_PASS = ********           (the master password you set when creating the RDS instance)
-//   DB_NAME = event_ticketing_db
+//   DB_NAME = library_resource_scheduling_db
 //
 // Or, to hardcode it instead of using environment variables, replace the
 // fallback values below directly, e.g.:
@@ -35,7 +35,7 @@ date_default_timezone_set('Asia/Kuala_Lumpur');
 $host   = getenv('DB_HOST') ?: 'localhost';
 $user   = getenv('DB_USER') ?: 'root';
 $pass   = getenv('DB_PASS') ?: '';
-$dbname = getenv('DB_NAME') ?: 'event_ticketing_db';
+$dbname = getenv('DB_NAME') ?: 'library_resource_scheduling_db';
 
 $conn = new mysqli($host, $user, $pass, $dbname);
 if ($conn->connect_error) {

@@ -47,7 +47,7 @@ variable "instance_profile_name" {
 
 variable "db_name" {
   type    = string
-  default = "event_ticketing_db"
+  default = "library_resource_scheduling_db"
 }
 
 variable "db_username" {

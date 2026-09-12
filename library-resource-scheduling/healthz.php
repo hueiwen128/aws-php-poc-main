@@ -12,7 +12,7 @@ mysqli_report(MYSQLI_REPORT_OFF);
 $host   = getenv('DB_HOST') ?: 'localhost';
 $user   = getenv('DB_USER') ?: 'root';
 $pass   = getenv('DB_PASS') ?: '';
-$dbname = getenv('DB_NAME') ?: 'event_ticketing_db';
+$dbname = getenv('DB_NAME') ?: 'library_resource_scheduling_db';
 
 $mysqli = mysqli_init();
 $mysqli->options(MYSQLI_OPT_CONNECT_TIMEOUT, 3);
