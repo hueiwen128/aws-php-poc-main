@@ -1,85 +1,107 @@
-variable "name_prefix" {
-  description = "Prefix applied to all resource names in this module."
-  type        = string
-  default     = "assignment"
+data "aws_ami" "amazon_linux" {
+  most_recent = true
+  owners      = ["amazon"]
+
+  filter {
+    name   = "name"
+    values = ["al2023-ami-*-x86_64"]
+  }
+
+  filter {
+    name   = "virtualization-type"
+    values = ["hvm"]
+  }
 }
 
-variable "vpc_id" {
-  description = "VPC ID (unused directly but kept for clarity/future rules)."
-  type        = string
+# Referenced, never created - Academy Learner Lab accounts block new IAM
+# roles/instance profiles, so app instances reuse the pre-provisioned LabRole.
+data "aws_iam_instance_profile" "lab" {
+  name = var.instance_profile_name
 }
 
-variable "private_subnet_ids" {
-  description = "Private subnet IDs the ASG launches instances into."
-  type        = list(string)
+resource "aws_launch_template" "app" {
+  name_prefix   = "${var.name_prefix}-lt-"
+  image_id      = data.aws_ami.amazon_linux.id
+  instance_type = var.instance_type
+
+  vpc_security_group_ids = [var.ec2_sg_id]
+
+  iam_instance_profile {
+    name = data.aws_iam_instance_profile.lab.name
+  }
+
+  # Bootstraps Apache/PHP and the DB env vars from Secrets Manager. The actual
+  # application code is deployed afterwards by the CD workflow via SSM.
+  user_data = base64encode(templatefile("${path.module}/templates/user_data.sh.tftpl", {
+    secret_arn      = var.secret_arn
+    aws_region      = var.aws_region
+    artifact_bucket = var.artifact_bucket
+    artifact_key    = var.artifact_key
+  }))
+
+  tag_specifications {
+    resource_type = "instance"
+    tags = {
+      Name = "${var.name_prefix}-ec2"
+      App  = "${var.name_prefix}-library-resource-scheduling"
+    }
+  }
+
+  tags = {
+    Name = "${var.name_prefix}-lt"
+  }
 }
 
-variable "ec2_sg_id" {
-  description = "Security group ID to attach to app instances."
-  type        = string
+resource "aws_autoscaling_group" "app" {
+  name = "${var.name_prefix}-asg"
+
+  vpc_zone_identifier = var.private_subnet_ids
+  min_size            = var.min_size
+  max_size            = var.max_size
+  desired_capacity    = var.desired_capacity
+  health_check_type   = "ELB"
+  # Generous grace period: on a t3.micro, user-data runs dnf update + installs
+  # httpd/php/mariadb and pulls the app artifact from S3 before Apache serves
+  # healthz.php - a shorter window risks the ASG killing the instance mid-boot
+  # and looping. 300s comfortably covers a cold boot.
+  health_check_grace_period = 300
+  target_group_arns         = [var.target_group_arn]
+
+  launch_template {
+    id      = aws_launch_template.app.id
+    version = "$Latest"
+  }
+
+  instance_refresh {
+    strategy = "Rolling"
+    preferences {
+      min_healthy_percentage = 50
+    }
+  }
+
+  tag {
+    key                 = "Name"
+    value               = "${var.name_prefix}-asg-instance"
+    propagate_at_launch = true
+  }
+
+  # Used by the CD workflow to target instances via SSM Run Command.
+  tag {
+    key                 = "App"
+    value               = "${var.name_prefix}-library-resource-scheduling"
+    propagate_at_launch = true
+  }
 }
 
-variable "target_group_arn" {
-  description = "ALB target group ARN instances register into."
-  type        = string
-}
+resource "aws_autoscaling_policy" "cpu_target_tracking" {
+  name                   = "${var.name_prefix}-asg-cpu-scaling"
+  autoscaling_group_name = aws_autoscaling_group.app.name
+  policy_type            = "TargetTrackingScaling"
 
-variable "instance_type" {
-  description = "EC2 instance type. Bump this (e.g. to t3.small) if t3.micro is insufficient under load - no other changes needed."
-  type        = string
-  default     = "t3.micro"
-}
-
-variable "instance_profile_name" {
-  description = "Existing IAM instance profile name (AWS Academy: LabInstanceProfile). Cannot create a new one in a Learner Lab account."
-  type        = string
-  default     = "LabInstanceProfile"
-}
-
-variable "secret_arn" {
-  description = "Secrets Manager secret ARN holding DB connection details, read by user-data at boot."
-  type        = string
-}
-
-variable "artifact_bucket" {
-  description = "S3 bucket that deploy.yml uploads application release artifacts to."
-  type        = string
-}
-
-variable "artifact_key" {
-  description = "S3 object key of the latest application release artifact, pulled by user-data on every boot."
-  type        = string
-  default     = "artifacts/assignment-app.zip"
-}
-
-variable "aws_region" {
-  description = "AWS region, passed into user-data for the Secrets Manager CLI call."
-  type        = string
-  default     = "us-east-1"
-}
-
-variable "min_size" {
-  type    = number
-  default = 2
-}
-
-variable "max_size" {
-  type    = number
-  default = 4
-}
-
-variable "desired_capacity" {
-  type    = number
-  default = 2
-}
-
-variable "cpu_target_value" {
-  description = "Target average CPU utilization (%) for the scaling policy."
-  type        = number
-  default     = 60
-}
-
-variable "log_group_name" {
-  description = "CloudWatch Logs group name (from the monitoring module) that the CloudWatch Agent ships Apache/PHP logs to."
-  type        = string
+  target_tracking_configuration {
+    predefined_metric_specification {
+      predefined_metric_type = "ASGAverageCPUUtilization"
+    }
+    target_value = var.cpu_target_value
+  }
 }

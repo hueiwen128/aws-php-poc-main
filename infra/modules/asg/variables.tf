@@ -78,8 +78,3 @@ variable "cpu_target_value" {
   type        = number
   default     = 60
 }
-
-variable "log_group_name" {
-  description = "CloudWatch Logs group name (from the monitoring module) that the CloudWatch Agent ships Apache/PHP logs to."
-  type        = string
-}

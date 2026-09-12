@@ -91,8 +91,3 @@ variable "asg_desired_capacity" {
   type    = number
   default = 2
 }
-
-variable "alert_email" {
-  description = "Email address that receives SNS alarm notifications (high CPU, unhealthy ALB targets). Must be confirmed via the link AWS emails after apply."
-  type        = string
-}
