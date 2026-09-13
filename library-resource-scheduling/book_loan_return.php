@@ -2,6 +2,7 @@
 require 'config.php';
 require 'auth.php';
 require_login();
+/** @var mysqli $conn */
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id  = (int)$_POST['id'];

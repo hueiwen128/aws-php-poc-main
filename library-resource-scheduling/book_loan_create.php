@@ -3,6 +3,7 @@ require 'config.php';
 require 'auth.php';
 require 'helpers.php';
 require_login();
+/** @var mysqli $conn */
 
 $error = '';
 $selectedBook = (int)($_GET['book_id'] ?? 0);
