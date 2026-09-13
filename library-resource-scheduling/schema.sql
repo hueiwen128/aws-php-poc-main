@@ -1,5 +1,5 @@
-CREATE DATABASE IF NOT EXISTS library_booking_db;
-USE library_booking_db;
+CREATE DATABASE IF NOT EXISTS library_resource_scheduling_db;
+USE library_resource_scheduling_db;
 
 CREATE TABLE users (
   id INT AUTO_INCREMENT PRIMARY KEY,
