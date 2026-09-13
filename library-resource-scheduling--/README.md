@@ -50,6 +50,11 @@ infrastructure (VPC, EC2, RDS, ELB, ASG) instead of writing app code from scratc
   anyway, via the `is_slot_in_past()` helper in `helpers.php`.
 - "My Bookings" and "My Equipment Loans" on the homepage, with edit/cancel for your
   own records.
+- Bookings enter a `pending` status and can be confirmed or marked done by an admin;
+  each account is limited to three active room slots per day.
+- Authenticated REST/JSON endpoints in `api.php` support booking and support-chat
+  load tests (`GET`/`POST` with `?resource=bookings` or `?resource=chat`).
+- A persisted support chat connects users and admins in a real-time polling thread.
 - Register/login/logout, account page, dark/light mode, password visibility toggle,
   TARUMT faculty dropdown at registration.
 - Contact form and testimonials (reviews), both moderated by admin.
@@ -62,14 +67,16 @@ infrastructure (VPC, EC2, RDS, ELB, ASG) instead of writing app code from scratc
 - View/cancel any user's booking; view every equipment loan (`admin/loans.php`) and
   book loan (`admin/book_loans.php`), mark any of them returned early, and mark an
   overdue fine as paid once the borrower settles it in person.
+- **`admin/index.php`** provides booking totals, revenue, busiest resource, bookings
+  today, a seven-day trend graph, and a per-resource breakdown.
+- Review booking status and reply to user support conversations in `admin/chat.php`.
 - **`admin/schedule.php`** — the same per-date "which rooms are booked" view as the
   public site, but admin-only: shows the actual booker's name, email, and purpose
   for each slot (the public version only ever shows "Booked", never who).
 - Moderate testimonials and view contact messages.
 - Manage user accounts: promote/demote admin access, delete an account (cascades — deleting a user also deletes all of their bookings, equipment loans, book loans, and testimonials in the same transaction, so there's nothing left over to clean up manually), or create a brand-new admin account directly (`admin/user_create.php`) without needing that person to self-register first. An admin can never delete or demote their own account.
 
-There's deliberately **no admin dashboard** (`admin/index.php`) — that's left as an
-exercise using the same query/render patterns as the other admin pages. Equipment
+Equipment
 availability is concurrency-safe: `loan_create.php`/`loan_edit.php` lock the
 equipment row (`SELECT ... FOR UPDATE`) and sum every other loan already placed for
 that exact date + time slot before accepting a new one, rejecting it with the exact

@@ -38,6 +38,14 @@ function campus_time_slots() {
     ];
 }
 
+function daily_booking_limit() {
+    return 3;
+}
+
+function booking_status_label($status) {
+    return ucfirst($status ?: 'pending');
+}
+
 // True if a time slot (e.g. "09:00 - 10:00") on the given date has already
 // started relative to now - used to block booking a room/equipment slot
 // that's already passed when the date is today (a future date is never "in

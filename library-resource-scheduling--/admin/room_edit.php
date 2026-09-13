@@ -3,6 +3,7 @@ require '../config.php';
 require '../auth.php';
 require '../helpers.php';
 require_admin();
+/** @var mysqli $conn */
 
 $id = (int)($_GET['id'] ?? $_POST['id'] ?? 0);
 $error = '';
@@ -22,13 +23,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $room_name = trim($_POST['room_name']);
     $location  = trim($_POST['location']);
     $capacity  = (int)$_POST['capacity'];
+    $hourly_rate = (float)$_POST['hourly_rate'];
 
     [$newImageUrl, $uploadError] = handle_image_upload($_FILES['image'] ?? null, $uploadDir, 'room');
     $image_url = $newImageUrl ?? $room['image_url'];
 
     if ($room_name === '' || $location === '' || $capacity < 1) {
         $error = 'Room name and location are required, and capacity must be at least 1.';
-        $room = array_merge($room, compact('room_name', 'location', 'capacity', 'image_url'));
+        $room = array_merge($room, compact('room_name', 'location', 'capacity', 'image_url', 'hourly_rate'));
     } elseif ($uploadError) {
         $error = $uploadError;
     } else {
@@ -36,8 +38,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             delete_image_file($room['image_url'], $uploadDir);
         }
 
-        $stmt = $conn->prepare('UPDATE rooms SET room_name=?, location=?, capacity=?, image_url=? WHERE id=?');
-        $stmt->bind_param('ssisi', $room_name, $location, $capacity, $image_url, $id);
+        $stmt = $conn->prepare('UPDATE rooms SET room_name=?, location=?, capacity=?, image_url=?, hourly_rate=? WHERE id=?');
+        $stmt->bind_param('ssisdi', $room_name, $location, $capacity, $image_url, $hourly_rate, $id);
         $stmt->execute();
         $stmt->close();
         header('Location: rooms.php');
@@ -56,6 +58,7 @@ require 'partials/header.php';
 <label>Room Name <input type="text" name="room_name" value="<?= htmlspecialchars($room['room_name']) ?>" required></label>
 <label>Location <input type="text" name="location" value="<?= htmlspecialchars($room['location']) ?>" required></label>
 <label>Capacity <input type="number" name="capacity" min="1" value="<?= (int)$room['capacity'] ?>" required></label>
+<label>Hourly rate (RM) <input type="number" name="hourly_rate" min="0" step="0.01" value="<?= htmlspecialchars($room['hourly_rate'] ?? '0') ?>" required></label>
 <label>Current Photo
 <img class="table-thumb" style="width:96px;height:96px;" src="<?= htmlspecialchars(entity_image_url($room)) ?>" alt="<?= htmlspecialchars($room['room_name']) ?>">
 </label>

@@ -3,6 +3,7 @@ require 'config.php';
 require 'auth.php';
 require 'helpers.php';
 require_login();
+/** @var mysqli $conn */
 
 $id  = (int)($_GET['id'] ?? $_POST['id'] ?? 0);
 $uid = current_user_id();
@@ -35,6 +36,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'That time slot has already passed today. Please choose a later time slot.';
         $booking = array_merge($booking, compact('room_id', 'booking_date', 'time_slot', 'purpose'));
     } else {
+        $stmt = $conn->prepare("SELECT COUNT(*) AS total FROM bookings WHERE user_id = ? AND booking_date = ? AND id <> ? AND status IN ('pending', 'confirmed')");
+        $stmt->bind_param('isi', $uid, $booking_date, $id);
+        $stmt->execute();
+        $count = (int)$stmt->get_result()->fetch_assoc()['total'];
+        $stmt->close();
+        if ($count >= daily_booking_limit()) {
+            $error = 'You can book a maximum of ' . daily_booking_limit() . ' room slots per day.';
+            $booking = array_merge($booking, compact('room_id', 'booking_date', 'time_slot', 'purpose'));
+        } else {
         $stmt = $conn->prepare('UPDATE bookings SET room_id=?, booking_date=?, time_slot=?, purpose=? WHERE id=? AND user_id=?');
         $stmt->bind_param('isssii', $room_id, $booking_date, $time_slot, $purpose, $id, $uid);
         if ($stmt->execute()) {
@@ -47,6 +57,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             : 'Could not save the booking. Please try again.';
         $booking = array_merge($booking, compact('room_id', 'booking_date', 'time_slot', 'purpose'));
         $stmt->close();
+        }
     }
 }
 

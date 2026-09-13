@@ -2,9 +2,10 @@
 require '../config.php';
 require '../auth.php';
 require_admin();
+/** @var mysqli $conn */
 
 $bookings = $conn->query('
-    SELECT b.id, r.room_name, b.booking_date, b.time_slot, b.purpose, u.name AS user_name, u.email AS user_email
+    SELECT b.id, r.room_name, b.booking_date, b.time_slot, b.purpose, b.status, u.name AS user_name, u.email AS user_email
     FROM bookings b
     JOIN rooms r ON r.id = b.room_id
     JOIN users u ON u.id = b.user_id
@@ -22,7 +23,7 @@ require 'partials/header.php';
 </div>
 <?php else: ?>
 <table>
-<tr><th>Room</th><th>Date</th><th>Time Slot</th><th>Purpose</th><th>Booked By</th><th>Email</th><th>Actions</th></tr>
+<tr><th>Room</th><th>Date</th><th>Time Slot</th><th>Purpose</th><th>Booked By</th><th>Status</th><th>Actions</th></tr>
 <?php foreach ($bookings as $b): ?>
 <tr>
 <td><?= htmlspecialchars($b['room_name']) ?></td>
@@ -30,8 +31,15 @@ require 'partials/header.php';
 <td><?= htmlspecialchars($b['time_slot']) ?></td>
 <td><?= htmlspecialchars($b['purpose']) ?></td>
 <td><?= htmlspecialchars($b['user_name']) ?></td>
-<td><?= htmlspecialchars($b['user_email']) ?></td>
+<td><?= htmlspecialchars($b['user_name']) ?><br><small><?= htmlspecialchars($b['user_email']) ?></small></td>
+<td><span class="badge badge-<?= htmlspecialchars($b['status']) ?>"><?= htmlspecialchars(booking_status_label($b['status'])) ?></span></td>
 <td>
+<form action="booking_status.php" method="post" style="display:inline">
+<input type="hidden" name="id" value="<?= (int)$b['id'] ?>">
+<select name="status" onchange="this.form.submit()" aria-label="Update booking status">
+<?php foreach (['pending', 'confirmed', 'done'] as $status): ?><option value="<?= $status ?>" <?= $b['status'] === $status ? 'selected' : '' ?>><?= ucfirst($status) ?></option><?php endforeach; ?>
+</select>
+</form>
 <form action="booking_cancel.php" method="post" style="display:inline" onsubmit="return confirm('Cancel this booking?');">
 <input type="hidden" name="id" value="<?= (int)$b['id'] ?>">
 <button type="submit" class="btn-small btn-danger">Cancel</button>

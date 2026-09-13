@@ -3,6 +3,7 @@ require 'config.php';
 require 'auth.php';
 require 'helpers.php';
 require_login();
+/** @var mysqli $conn */
 
 $error = '';
 $selectedRoom = (int)($_GET['room_id'] ?? 0);
@@ -24,17 +25,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif (is_slot_in_past($booking_date, $time_slot)) {
         $error = 'That time slot has already passed today. Please choose a later time slot.';
     } else {
-        $stmt = $conn->prepare('INSERT INTO bookings (user_id, room_id, booking_date, time_slot, purpose) VALUES (?, ?, ?, ?, ?)');
-        $stmt->bind_param('iisss', $uid, $room_id, $booking_date, $time_slot, $purpose);
-        if ($stmt->execute()) {
-            $stmt->close();
-            header('Location: index.php');
-            exit;
-        }
-        $error = ($conn->errno === 1062)
-            ? 'That room has just been booked for this date and time slot by someone else. Please choose another.'
-            : 'Could not save the booking. Please try again.';
+        $stmt = $conn->prepare("SELECT COUNT(*) AS total FROM bookings WHERE user_id = ? AND booking_date = ? AND status IN ('pending', 'confirmed')");
+        $stmt->bind_param('is', $uid, $booking_date);
+        $stmt->execute();
+        $count = (int)$stmt->get_result()->fetch_assoc()['total'];
         $stmt->close();
+        if ($count >= daily_booking_limit()) {
+            $error = 'You can book a maximum of ' . daily_booking_limit() . ' room slots per day.';
+        } else {
+            $stmt = $conn->prepare('INSERT INTO bookings (user_id, room_id, booking_date, time_slot, purpose) VALUES (?, ?, ?, ?, ?)');
+            $stmt->bind_param('iisss', $uid, $room_id, $booking_date, $time_slot, $purpose);
+            if ($stmt->execute()) {
+                $stmt->close();
+                header('Location: index.php');
+                exit;
+            }
+            $error = ($conn->errno === 1062)
+                ? 'That room has just been booked for this date and time slot by someone else. Please choose another.'
+                : 'Could not save the booking. Please try again.';
+            $stmt->close();
+        }
     }
 }
 
@@ -64,6 +74,7 @@ require 'partials/header.php';
 </select>
 </label>
 <p class="form-hint" id="slot-availability-hint"></p>
+<p class="form-hint">Daily limit: <?= daily_booking_limit() ?> room slots per account.</p>
 <label>Purpose <input type="text" name="purpose" placeholder="e.g. Group assignment discussion" required></label>
 <button type="submit">Book Now</button>
 </form>

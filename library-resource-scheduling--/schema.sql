@@ -23,7 +23,8 @@ CREATE TABLE rooms (
   room_name VARCHAR(100) NOT NULL,
   location VARCHAR(100) NOT NULL,
   capacity INT NOT NULL DEFAULT 1,
-  image_url VARCHAR(500) NULL
+  image_url VARCHAR(500) NULL,
+  hourly_rate DECIMAL(10,2) NOT NULL DEFAULT 0
 );
 
 INSERT INTO rooms (room_name, location, capacity, image_url) VALUES
@@ -39,10 +40,22 @@ CREATE TABLE bookings (
   booking_date DATE NOT NULL,
   time_slot VARCHAR(20) NOT NULL,
   purpose VARCHAR(150) NOT NULL,
+  status ENUM('pending', 'confirmed', 'done') NOT NULL DEFAULT 'pending',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (user_id) REFERENCES users(id),
   FOREIGN KEY (room_id) REFERENCES rooms(id),
   UNIQUE KEY unique_slot (room_id, booking_date, time_slot)
+);
+
+CREATE TABLE chat_messages (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  sender_id INT NOT NULL,
+  message TEXT NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE,
+  INDEX idx_chat_user_created (user_id, created_at)
 );
 
 CREATE TABLE equipment (

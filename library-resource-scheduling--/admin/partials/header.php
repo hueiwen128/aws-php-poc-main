@@ -1,7 +1,7 @@
 <?php
 $currentPage = basename($_SERVER['PHP_SELF']);
 $resourcePages = ['rooms.php', 'room_create.php', 'room_edit.php', 'equipment.php', 'equipment_create.php', 'equipment_edit.php', 'books.php', 'book_create.php', 'book_edit.php'];
-$activityPages = ['schedule.php', 'bookings.php', 'loans.php', 'book_loans.php'];
+$activityPages = ['schedule.php', 'bookings.php', 'loans.php', 'book_loans.php', 'chat.php'];
 ?>
 <!DOCTYPE html>
 <html>
@@ -22,7 +22,7 @@ $activityPages = ['schedule.php', 'bookings.php', 'loans.php', 'book_loans.php']
 </head>
 <body>
 <nav class="navbar">
-<a class="brand" href="rooms.php"><img src="../assets/tarumt-logo.png" alt="TAR UMT" class="brand-logo">Admin &middot; Academic &amp; Library Resource Scheduling</a>
+<a class="brand" href="index.php"><img src="../assets/tarumt-logo.png" alt="TAR UMT" class="brand-logo">Admin &middot; Academic &amp; Library Resource Scheduling</a>
 <div class="nav-links">
 <div class="nav-dropdown" data-nav-dropdown>
 <button type="button" class="nav-dropdown-trigger <?= in_array($currentPage, $resourcePages) ? 'active' : '' ?>" aria-haspopup="true" aria-expanded="false">Resources &#9662;</button>
@@ -37,6 +37,7 @@ $activityPages = ['schedule.php', 'bookings.php', 'loans.php', 'book_loans.php']
 <div class="nav-dropdown-menu">
 <a href="schedule.php" class="<?= $currentPage === 'schedule.php' ? 'active' : '' ?>">Schedule</a>
 <a href="bookings.php" class="<?= $currentPage === 'bookings.php' ? 'active' : '' ?>">Room Bookings</a>
+<a href="chat.php" class="<?= $currentPage === 'chat.php' ? 'active' : '' ?>">Support Chat</a>
 <a href="loans.php" class="<?= $currentPage === 'loans.php' ? 'active' : '' ?>">Equipment Loans</a>
 <a href="book_loans.php" class="<?= $currentPage === 'book_loans.php' ? 'active' : '' ?>">Book Loans</a>
 </div>

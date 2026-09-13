@@ -3,6 +3,7 @@ require '../config.php';
 require '../auth.php';
 require '../helpers.php';
 require_admin();
+/** @var mysqli $conn */
 
 $error = '';
 $uploadDir = __DIR__ . '/../uploads';
@@ -11,6 +12,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $room_name = trim($_POST['room_name']);
     $location  = trim($_POST['location']);
     $capacity  = (int)$_POST['capacity'];
+    $hourly_rate = (float)$_POST['hourly_rate'];
 
     [$image_url, $uploadError] = handle_image_upload($_FILES['image'] ?? null, $uploadDir, 'room');
 
@@ -19,8 +21,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($uploadError) {
         $error = $uploadError;
     } else {
-        $stmt = $conn->prepare('INSERT INTO rooms (room_name, location, capacity, image_url) VALUES (?, ?, ?, ?)');
-        $stmt->bind_param('ssis', $room_name, $location, $capacity, $image_url);
+        $stmt = $conn->prepare('INSERT INTO rooms (room_name, location, capacity, image_url, hourly_rate) VALUES (?, ?, ?, ?, ?)');
+        $stmt->bind_param('ssisd', $room_name, $location, $capacity, $image_url, $hourly_rate);
         $stmt->execute();
         $stmt->close();
         header('Location: rooms.php');
@@ -38,6 +40,7 @@ require 'partials/header.php';
 <label>Room Name <input type="text" name="room_name" required></label>
 <label>Location <input type="text" name="location" required></label>
 <label>Capacity <input type="number" name="capacity" min="1" required></label>
+<label>Hourly rate (RM) <input type="number" name="hourly_rate" min="0" step="0.01" value="0" required></label>
 <label>Photo <input type="file" name="image" accept="image/jpeg,image/png,image/gif,image/webp"></label>
 <button type="submit">Add Room</button>
 </form>

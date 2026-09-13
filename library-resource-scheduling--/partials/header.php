@@ -42,6 +42,7 @@ function nav_active($page, $current) {
 </button>
 <div class="user-menu-dropdown">
 <a href="account.php">My Account</a>
+<a href="chat.php">Support Chat</a>
 <a href="logout.php">Logout</a>
 </div>
 </div>
