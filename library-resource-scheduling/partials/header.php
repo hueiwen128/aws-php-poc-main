@@ -22,6 +22,10 @@ function nav_active($page, $current) {
 <title><?= htmlspecialchars($pageTitle ?? 'Academic & Library Resource Scheduling') ?></title>
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="stylesheet" href="style.css?v=<?= @filemtime(__DIR__ . '/../style.css') ?>">
+<style>
+:root { --accent: #5dade2; --accent-dark: #2e86c1; --accent-soft: #eaf4fb; --success: #5dade2; --success-soft: #eaf4fb; }
+:root[data-theme="dark"] { --accent: #85c1e9; --accent-dark: #5dade2; --accent-soft: #203548; --success: #85c1e9; --success-soft: #203548; }
+</style>
 </head>
 <body>
 <nav class="navbar">
