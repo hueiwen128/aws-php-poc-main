@@ -10,7 +10,7 @@
 # name is only account-scoped, so "assignment-tf-lock" is fine as-is.
 terraform {
   backend "s3" {
-    bucket         = "assignment-tfstate-430419528648" # <-- change to a globally-unique name
+    bucket         = "assignment-tfstate-430419528648-2" # <-- change to a globally-unique name
     key            = "sandbox/terraform.tfstate"
     region         = "us-east-1"
     dynamodb_table = "assignment-tf-lock"
