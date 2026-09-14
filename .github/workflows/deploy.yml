@@ -61,7 +61,9 @@ jobs:
 
       - name: Package application
         working-directory: ${{ env.APP_DIR }}
-        run: zip -r ../assignment-app.zip . -x "uploads/*"
+        run: |
+          zip -r ../assignment-app.zip . -x "uploads/*"
+          zip -r ../assignment-app.zip uploads/sample-* 2>/dev/null || echo "No sample images to include."
 
       - name: Upload artifact to S3
         run: |
